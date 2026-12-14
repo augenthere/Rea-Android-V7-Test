@@ -1,0 +1,17 @@
+{
+  "name": "rea-v7-android-tools",
+  "version": "7.0.0",
+  "description": "REA Android V7 Android Tools — aapt2, apktool, jadx, rizin, native analysis",
+  "size": "~400 MB",
+  "required": false,
+  "contents": [
+    "rea-android-ultimate/.harness/bin/aapt2",
+    "rea-android-ultimate/.harness/apktool.jar",
+    "rea-android-ultimate/.harness/jadx/",
+    "rea-android-ultimate/.harness/bin/rizin",
+    "scripts/native-analysis.sh",
+    "scripts/ghidra-decompile.sh"
+  ],
+  "dependencies": ["rea-v7-core"],
+  "provides": ["aapt2", "apktool", "jadx", "rizin", "native-analysis", "jni-bridge"]
+}

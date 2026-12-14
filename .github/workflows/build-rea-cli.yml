@@ -1,0 +1,43 @@
+name: Build REA CLI
+
+on:
+  push:
+    tags:
+      - 'v7.*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: rea-android-ultimate/rea-repo/package-lock.json
+
+      - name: Install dependencies
+        working-directory: rea-android-ultimate/rea-repo
+        run: npm ci --no-bin-links
+
+      - name: Build REA CLI
+        working-directory: rea-android-ultimate/rea-repo
+        run: npm run build:cached
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rea-cli-dist
+          path: rea-android-ultimate/rea-repo/dist/
+          retention-days: 30
+
+      - name: Create release asset (if tagged)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: rea-android-ultimate/rea-repo/dist/**
+          tag_name: ${{ github.ref_name }}

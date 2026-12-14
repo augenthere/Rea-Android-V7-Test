@@ -1,0 +1,21 @@
+{
+  "name": "rea-v7-ghidra",
+  "version": "7.0.0",
+  "description": "REA Android V7 Ghidra \u2014 Headless decompiler for native binaries",
+  "size": "~1.1 GB",
+  "required": false,
+  "contents": [
+    "ghidra/ghidra-arm64.tar.gz",
+    "ghidra/scripts/",
+    "scripts/ghidra-decompile.sh"
+  ],
+  "dependencies": [
+    "rea-v7-core"
+  ],
+  "provides": [
+    "ghidra-decompile",
+    "native-decompilation",
+    "c-pseudocode",
+    "call-graphs"
+  ]
+}

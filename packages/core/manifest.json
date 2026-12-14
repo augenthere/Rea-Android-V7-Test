@@ -1,0 +1,31 @@
+{
+  "name": "rea-v7-core",
+  "version": "7.0.0",
+  "description": "REA Android V7 Core - Essential reverse engineering tools. REA CLI requires build step (npm ci --no-bin-links && npm run build:cached) or pre-built dist/ from GitHub Releases.",
+  "size": "~50 MB",
+  "required": true,
+  "contents": [
+    "rea-android-ultimate/rea-repo/src/",
+    "rea-android-ultimate/rea-repo/scripts/",
+    "rea-android-ultimate/rea-repo/extras/",
+    "scripts/",
+    "README.md",
+    "CREDITS.txt",
+    "rea-android-ultimate/rea-repo/dist/ (pre-built, download from GitHub Actions or build locally)"
+  ],
+  "dependencies": [],
+  "provides": [
+    "rea-cli",
+    "rea6.sh",
+    "analysis-cache",
+    "triage",
+    "vuln-scan",
+    "callgraph",
+    "evidence-report",
+    "jni-bridge",
+    "crypto-extract",
+    "symbol-recovery",
+    "rea-clean",
+    "rea-tui"
+  ]
+}

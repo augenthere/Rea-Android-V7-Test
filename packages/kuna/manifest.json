@@ -1,0 +1,13 @@
+{
+  "name": "rea-v7-kuna",
+  "version": "7.0.0",
+  "description": "REA Android V7 Kuna - Agent-first decompiler written in Rust, based on Ghidra",
+  "size": "~36 MB",
+  "required": false,
+  "contents": [
+    "kuna-linux-arm64.tar.gz",
+    "scripts/kuna-decompile.sh"
+  ],
+  "dependencies": ["rea-v7-core"],
+  "provides": ["kuna-decomp", "agent-optimized-decompilation"]
+}
