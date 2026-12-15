@@ -24,9 +24,8 @@ jobs:
         working-directory: rea-android-ultimate/rea-repo
         run: npm ci --no-bin-links
 
-      - name: Install turbo
-        working-directory: rea-android-ultimate/rea-repo
-        run: npm install turbo --save-dev --no-bin-links
+      - name: Install turbo globally
+        run: npm install -g turbo
 
       - name: Build REA CLI
         working-directory: rea-android-ultimate/rea-repo
