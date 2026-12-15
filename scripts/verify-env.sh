@@ -6,6 +6,26 @@
 # Exit codes: 0 = all critical pass, 1 = some checks failed, 2 = usage error
 set -uo pipefail
 
+# ── Determine workspace root dynamically ──
+# If REA_HOME is set, use it; otherwise find REA-V7 directory
+if [[ -n "${REA_HOME:-}" && -d "$REA_HOME" ]]; then
+    WS="$REA_HOME"
+elif [[ -d "/storage/emulated/0/Rea Github Upload Path/REA-V7" ]]; then
+    WS="/storage/emulated/0/Rea Github Upload Path/REA-V7"
+elif [[ -d "/storage/emulated/0/Rea Android V7" ]]; then
+    WS="/storage/emulated/0/Rea Android V7"
+elif [[ -d "/storage/emulated/0/Rea V7" ]]; then
+    WS="/storage/emulated/0/Rea V7"
+else
+    # Fallback: try to find any Rea* directory
+    WS=$(find /storage/emulated/0 -maxdepth 2 -type d -name "Rea*" 2>/dev/null | head -1)
+    if [[ -z "$WS" ]]; then
+        WS="/storage/emulated/0"
+    fi
+fi
+
+REPO="$WS/rea-android-ultimate/rea-repo"
+
 # ── Parse flags ──
 JSON_MODE=0
 for arg in "$@"; do
@@ -125,8 +145,8 @@ soft_check "fontconfig" "FONTCONFIG_FILE='$SCRATCH/ghidra/fontconfig/fonts.conf'
 soft_check "Ghidra tmpdir writable" "test -w '$SCRATCH/ghidra/tmp'"
 
 if [[ $JSON_MODE -eq 0 ]]; then echo ""; echo "REA:"; fi
-check "REA repo exists" "test -d /storage/emulated/0/Rea*V7/rea-android-ultimate/rea-repo"
-check "REA CLI exists" "test -f /storage/emulated/0/Rea*V7/rea-android-ultimate/rea-repo/scripts/rea.mjs"
+check "REA repo exists" "test -d '$REPO'"
+check "REA CLI exists" "test -f '$REPO/scripts/rea.mjs'"
 
 if [[ $JSON_MODE -eq 0 ]]; then echo ""; echo "Scratch:"; fi
 check "rea_port exists" "test -d '$SCRATCH'"
