@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # REA Android V7 — Unified launcher (standalone, no REA source changes)
-# Usage: bash rea6.sh <command> [args]
+# Usage: bash rea7.sh <command> [args]
 # Chains REA + Ghidra + rizin + extras as needed
 # Features: auto-fallback, cache, smart naming, deps checker, remote fallback,
 #           resume markers, JSON mode, batch intelligence, status reporter
@@ -126,7 +126,7 @@ case "$cmd" in
         TARGET="${1:-}"
         OUTDIR="${2:-./output}"
         if [[ -z "$TARGET" ]]; then
-            echo "Usage: bash rea6.sh analyze <apk|binary> [outdir]"
+            echo "Usage: bash rea7.sh analyze <apk|binary> [outdir]"
             exit 1
         fi
 
@@ -195,7 +195,7 @@ case "$cmd" in
         # Decompile native binary — auto-selects best available with fallback
         TARGET="${1:-}"
         if [[ -z "$TARGET" ]]; then
-            echo "Usage: bash rea6.sh decompile <binary>"
+            echo "Usage: bash rea7.sh decompile <binary>"
             echo "       (auto-selects best available decompiler with fallback)"
             exit 1
         fi
@@ -208,7 +208,7 @@ case "$cmd" in
         TARGET="${1:-}"
         OUTPUT="${2:-./output.txt}"
         if [[ -z "$TARGET" ]]; then
-            echo "Usage: bash rea6.sh decompile-native <binary> [output.txt]"
+            echo "Usage: bash rea7.sh decompile-native <binary> [output.txt]"
             exit 1
         fi
 
@@ -322,7 +322,7 @@ for c in raw.get('calls',[]):
         # Security scan — auto-detects file type
         TARGET="${1:-}"
         if [[ -z "$TARGET" ]]; then
-            echo "Usage: bash rea6.sh scan <apk|binary>"
+            echo "Usage: bash rea7.sh scan <apk|binary>"
             exit 1
         fi
 
@@ -377,7 +377,7 @@ for c in raw.get('calls',[]):
         TARGET="${1:-}"
         OUTDIR="${2:-./native_output}"
         if [[ -z "$TARGET" ]]; then
-            echo "Usage: bash rea6.sh native-analyze <binary_or_apk> [output_dir]"
+            echo "Usage: bash rea7.sh native-analyze <binary_or_apk> [output_dir]"
             exit 1
         fi
 
@@ -435,7 +435,7 @@ for c in raw.get('calls',[]):
         echo "Target: $TARGET"
         echo ""
         echo "[1/4] Detecting BLA signatures..."
-        python3 "$EXTRAS/bla-detect.sh" "$TARGET" 2>/dev/null || true
+        bash "$EXTRAS/bla-detect.sh" "$TARGET" 2>/dev/null || true
         echo ""
         echo "[2/4] Raising budgets..."
         bash "$EXTRAS/bla-budget.sh" "0.9" 2>/dev/null || true
@@ -494,7 +494,7 @@ for c in raw.get('calls',[]):
         echo "REA v5 commands: node rea-android-ultimate/rea-repo/scripts/rea.mjs <cmd>"
         ;;
     *)
-        echo "Unknown command: $cmd. Run 'bash rea6.sh help' for usage."
+        echo "Unknown command: $cmd. Run 'bash rea7.sh help' for usage."
         exit 1
         ;;
 esac

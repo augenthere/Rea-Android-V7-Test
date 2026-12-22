@@ -32,8 +32,9 @@ if [ -z "${1:-}" ]; then
     exit 1
 fi
 
-TARGET="${1}"
+TARGET="${1:-}"
 OUTDIR="${2:-./native_analysis}"
+if [ -z "$TARGET" ]; then echo "Usage: bash native-analysis.sh <binary_or_apk> [output_dir]"; exit 2; fi
 mkdir -p "$OUTDIR"
 
 # Check file size (warn if > 100MB)

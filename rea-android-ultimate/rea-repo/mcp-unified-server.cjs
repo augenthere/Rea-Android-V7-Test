@@ -70,7 +70,7 @@ rl.on('line', async (line) => {
   const { id, method, params } = msg;
   if (method === 'initialize') {
     await initBackends();
-    process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result: { protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'rea-unified-mcp', version: '1.0.0' } } }) + '\n');
+    process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result: { protocolVersion: (params && params.protocolVersion) || '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'rea-unified-mcp', version: '1.0.0' } } }) + '\n');
   } else if (method === 'tools/list') {
     if (!initialized) await initBackends();
     const allTools = [...reaTools, ...extraTools];

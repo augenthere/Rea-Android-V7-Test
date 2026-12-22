@@ -28,7 +28,7 @@ export function registerFissionCommands(cli: any, logger: any) {
     }),
     run: async ({ args }) => {
       console.log("Choose decompiler for native binary");
-      return { selected: "ghidra", reason: "Auto-selected Ghidra" };
+      return { selected: "ghidra", binaryPath: args.path, reason: "Auto-selected Ghidra" };
     },
   });
 

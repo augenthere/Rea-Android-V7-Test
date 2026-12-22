@@ -2,7 +2,7 @@
   "name": "rea-v7-fission",
   "version": "7.0.0",
   "description": "REA Android V7 Fission — Alternative native decompiler",
-  "size": "~106 MB",
+  "size": "~102 MB",
   "required": false,
   "contents": [
     "fission-aarch64-linux-android.tar.gz",

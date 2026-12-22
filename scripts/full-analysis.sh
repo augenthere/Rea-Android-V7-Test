@@ -47,7 +47,7 @@ echo ""
 
 # ── 1. REA Identification ────────────────────────────────────────────────────
 echo "=== [1/5] REA Identify ==="
-bash "$WS/scripts/rea6.sh" identify "$TARGET" 2>/dev/null || true
+bash "$WS/scripts/rea7.sh" identify "$TARGET" 2>/dev/null || true
 echo ""
 
 # ── 2. Security Analysis ─────────────────────────────────────────────────────
@@ -109,7 +109,7 @@ if command -v rizin >/dev/null 2>&1; then
         rizin -q -c "iE" "$TARGET" 2>/dev/null | head -10 || true
         echo "  Imports:"
         rizin -q -c "ii" "$TARGET" 2>/dev/null | head -15 || true
-    elif [ -d "$LIBDIR" ]; then
+    elif [ -n "$LIBDIR" ] && [ -d "$LIBDIR" ]; then
         for so in "$LIBDIR"/*.so; do
             [ -f "$so" ] || continue
             echo "  Exports:"; rizin -q -c "iE" "$so" 2>/dev/null | head -10 || true

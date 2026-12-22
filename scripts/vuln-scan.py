@@ -115,9 +115,6 @@ for filepath in files:
                 # Skip if in a comment
                 if stripped.startswith('//') or stripped.startswith('#') or stripped.startswith('*'):
                     continue
-                # Skip if it's a string literal containing the pattern name (not actual code)
-                if f'"{pattern}' in line or f"'{pattern}" in line:
-                    continue
                 # Skip if in a test file
                 if 'test' in filepath.lower() and 'test' in os.path.basename(filepath).lower():
                     # Only skip low/info severity in test files

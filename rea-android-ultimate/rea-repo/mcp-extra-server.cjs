@@ -67,7 +67,7 @@ rl.on('line', (line) => {
   if (method === 'initialize') {
     send({ jsonrpc: '2.0', id, result: { protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'rea-extra-mcp', version: '1.0.0' } } });
   } else if (method === 'tools/list') {
-    send({ jsonrpc: '2.0', id, result: { tools: TOOLS.map(t => ({ name: t.name, description: t.description, inputSchema: { type: 'object', properties: {}, additionalProperties: true } })) } });
+    send({ jsonrpc: '2.0', id, result: { tools: TOOLS.map(t => ({ name: t.name, description: t.description, inputSchema: { type: 'object', properties: Object.fromEntries((t.params||[]).map(p=>[p.replace('?',''),{type:'string'}])), additionalProperties: true } })) } });
   } else if (method === 'tools/call') {
     const { name, arguments: args } = params;
     const tool = TOOLS.find(t => t.name === name);

@@ -4,7 +4,7 @@ Usage: triage.py <apk_or_binary> [output_dir]
 Combines: REA identify, lib-detect, secret-scan, manifest-check, arch-map,
           Ghidra decompile (if native), rizin trace, and ranks findings.
 """
-import os, sys, json, subprocess, glob, re, time, html
+import os, sys, json, subprocess, glob, re, time, html, shlex
 
 if '--help' in sys.argv or '-h' in sys.argv:
     print(__doc__)
@@ -42,7 +42,9 @@ def log(msg):
 def run(cmd, timeout=120):
     """Run a command with timeout and error handling."""
     try:
-        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+        if isinstance(cmd, str):
+            cmd = shlex.split(cmd)
+        r = subprocess.run(cmd, shell=False, capture_output=True, text=True, timeout=timeout)
         return r.stdout + r.stderr, r.returncode
     except subprocess.TimeoutExpired:
         return "TIMEOUT", -1

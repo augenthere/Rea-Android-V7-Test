@@ -66,7 +66,7 @@ if command -v rizin >/dev/null 2>&1; then
     # rizin binary diff
     echo ""
     echo "=== rizin binary diff (first 50 lines) ==="
-    rizin -q -c "radiff2 -C $F1 $F2" 2>/dev/null | head -50 || echo "  (radiff2 not available or failed)"
+    rizin -q -c "radiff2 -C \"$F1\" \"$F2\"" 2>/dev/null | head -50 || echo "  (radiff2 not available or failed)"
 fi
 
 # ── 3. Ghidra diff (if both are native binaries) ───────────────────────────

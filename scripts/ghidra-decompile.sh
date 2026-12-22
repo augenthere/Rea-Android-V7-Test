@@ -73,7 +73,7 @@ mkdir -p "$TMPDIR" "$HOME_DIR"
 export MALLOC_ARENA_MAX="$MALLOC_ARENA_MAX"
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$SCRATCH/.harness/bin:$PATH"
-export LD_LIBRARY_PATH="/tmp:/data/local/tmp/androidharness/com.androidharness.app/linux/lib:$SCRATCH/.harness/lib:$JAVA_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/lib/jli:/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/ghidra/ghidra_11.0_DEV/Ghidra/Features/Decompiler/os/linux_arm_64:$SCRATCH/.harness/lib"
+export LD_LIBRARY_PATH="/data/local/tmp/androidharness/com.androidharness.app/linux/lib:$SCRATCH/.harness/lib:$JAVA_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/lib/jli:/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/ghidra/ghidra_11.0_DEV/Ghidra/Features/Decompiler/os/linux_arm_64:$SCRATCH/.harness/lib"
 export HOME="$HOME_DIR"
 export TMPDIR="$TMPDIR"
 export FONTCONFIG_FILE="$FONTCONFIG"
@@ -105,7 +105,7 @@ echo "Running Ghidra decompilation with JNI posix_spawn bypass..."
 # System.loadLibrary("decompile_jni") to fail, breaking the decompiler.
 GHIDRA_LOG="$TMPDIR/ghidra_analyze.log"
 if timeout "$TIMEOUT" "$GHIDRA_DIR/support/launch.sh" \
-    fg jdk Ghidra-Headless 2G \
+    fg jdk Ghidra-Headless 512m \
     "-Djava.system.class.loader=ghidra.GhidraClassLoader -Dfile.encoding=UTF8 -Duser.country=US -Duser.language=en -Duser.variant= -Dsun.java2d.opengl=false -Dsun.java2d.pmoffscreen=false -Dsun.java2d.xrender=true -Dsun.java2d.uiScale=1 -Dawt.useSystemAAFontSettings=on -Djdk.tls.client.protocols=TLSv1.2,TLSv1.3 -Xshare:off -Djava.io.tmpdir=$TMPDIR -Duser.home=$HOME_DIR -Xverify:none -Djava.library.path=$GHIDRA_DIR/Ghidra/Features/Decompiler/os/linux_arm_64" \
     ghidra.app.util.headless.AnalyzeHeadless \
     "$PROJECT_DIR" \
@@ -130,8 +130,8 @@ else
     if command -v rizin >/dev/null 2>&1; then
         echo "Running rizin decompilation..."
         export PATH="$JAVA_HOME/bin:$SCRATCH/.harness/bin:$PATH"
-        export LD_LIBRARY_PATH="/tmp:/data/local/tmp/androidharness/com.androidharness.app/linux/lib:$SCRATCH/.harness/lib:$JAVA_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/lib/jli"
-        if rizin -q -c "aaa; pd" "$BINARY" > "$OUTPUT" 2>&1; then
+        export LD_LIBRARY_PATH="/data/local/tmp/androidharness/com.androidharness.app/linux/lib:$SCRATCH/.harness/lib:$JAVA_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/lib/jli"
+        if rizin -q -c "aaa; pdc" "$BINARY" > "$OUTPUT" 2>&1; then
             if [ -f "$OUTPUT" ] && [ -s "$OUTPUT" ]; then
                 echo "Rizin fallback succeeded."
             else

@@ -15,6 +15,9 @@ def main():
     if len(sys.argv)<3:
         print("Usage: apk-cache.py <apk> <command...>  (e.g. apk-cache.py app.apk rea-scan)"); sys.exit(1)
     apk=sys.argv[1]; cmd=sys.argv[2:]
+    ALLOWED = {"rea-scan","rea-identify","aapt2","rizin","node","python3","bash","sh","rea","rea.mjs"}
+    if not cmd or any(c not in ALLOWED and not c.endswith(".py") and not c.endswith(".sh") and not c.endswith(".mjs") for c in cmd):
+        print("Disallowed command"); sys.exit(1)
     key=sha256(apk)
     os.makedirs(CACHE_DIR,exist_ok=True)
     cache_file=os.path.join(CACHE_DIR, key + ".json")

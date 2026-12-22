@@ -36,7 +36,14 @@ if [ -z "$HOST" ]; then
     exit 1
 fi
 
-URL="${REMOTE_ANALYZE_URL:-http://$HOST:$PORT/analyze}"
+# Validate host to prevent injection/SSRF
+if ! echo "$HOST" | grep -qE '^[A-Za-z0-9._-]+$'; then
+    echo "Error: Invalid host"; exit 1
+fi
+# Size limit 50MB
+if [ "$(stat -c%s "$FILE")" -gt 52428800 ]; then echo "Error: File too large"; exit 1; fi
+
+URL="${REMOTE_ANALYZE_URL:-https://$HOST:$PORT/analyze}"
 echo "Sending $FILE to $URL..."
 
 # Use curl to POST the file

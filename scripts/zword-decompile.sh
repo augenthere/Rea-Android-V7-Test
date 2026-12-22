@@ -7,9 +7,9 @@
 # 42x faster than Ghidra, 41x less CPU, 44x less memory.
 set -euo pipefail
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
-    head -5 "/data/user/0/com.androidharness.app/files/linux/bin/bash" | tail -4
+    echo "decompiler wrapper help"
     echo ''
-    echo 'Usage: bash bash" <binary> [output.txt] [--timeout SECONDS]'
+    echo 'Usage: bash decompile.sh <binary> [output.txt] [--timeout SECONDS]'
     exit 0
 fi
 
@@ -60,6 +60,6 @@ OUTPUT="${OUTPUT:-${BASENAME}_zword_decompiled.txt}"
 echo "=== Zword decompilation: $BASENAME ==="
 "$ZWORD_BIN" decompile "$BINARY" -o "$OUTPUT" 2>&1 || {
     echo "Zword decompilation failed, falling back to rizin..." >&2
-    bash "$ROOT/ghidra-decompile.sh" "$BINARY" "$OUTPUT" 2>&1
+    rizin -q -c "aaa; pdc" "$BINARY" > "$OUTPUT" 2>&1
 }
 echo "Output: $OUTPUT"

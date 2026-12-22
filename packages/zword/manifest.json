@@ -2,7 +2,7 @@
   "name": "rea-v7-zword",
   "version": "7.0.0",
   "description": "REA Android V7 Zword - Reverse engineering engine built for AI agents, fastest decompiler",
-  "size": "~31 MB",
+  "size": "~30 MB",
   "required": false,
   "contents": [
     "zword-aarch64-unknown-linux-gnu.tar.gz",

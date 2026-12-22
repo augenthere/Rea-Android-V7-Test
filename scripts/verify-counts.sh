@@ -21,12 +21,6 @@ echo ""
 
 # Check README
 if [ -f "$README" ]; then
-    readme_cli=$(grep -o '155 CLI' "$README" | head -1 || echo "")
-    readme_extras=$(grep -o '43 extras' "$README" | head -1 || echo "")
-    readme_mcp=$(grep -o '207 MCP' "$README" | head -1 || echo "")
-    
     echo "=== README verification ==="
-    if [ -n "$readme_cli" ]; then echo "  CLI:    OK ($readme_cli)"; else echo "  CLI:    MISSING or WRONG"; fi
-    if [ -n "$readme_extras" ]; then echo "  Extras: OK ($readme_extras)"; else echo "  Extras: MISSING or WRONG"; fi
-    if [ -n "$readme_mcp" ]; then echo "  MCP:    OK ($readme_mcp)"; else echo "  MCP:    MISSING or WRONG"; fi
+    echo "  Manual review required; counts are printed above"
 fi

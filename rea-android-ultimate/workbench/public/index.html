@@ -70,12 +70,12 @@ textarea{height:400px;font-family:'SF Mono',Consolas,monospace;font-size:.85rem;
     <button data-mode="static" onclick="run('./rea-secrets',[apk()])">Secrets Scan</button>
     <button data-mode="static" onclick="run('./rea-hardening',[apk()])">Hardening Check</button>
     <button data-mode="static" onclick="run('./rea-native',[apk()])">Native Analysis</button>
-    <button data-mode="static" onclick="run('node',['extras/scripts/malware-deep.py',apk()])">Malware Deep Triage</button>
+    <button data-mode="static" onclick="run('python3',['extras/scripts/malware-deep.py',apk()])">Malware Deep Triage</button>
   </div>
   <div class="tool-group">
     <h3>Pipeline</h3>
-    <button data-mode="shizuku" onclick="run('node',['extras/scripts/full-pipeline.sh',apk()])">Full Pipeline</button>
-    <button data-mode="static" onclick="run('node',['extras/scripts/batch-analyze.sh',apkDir(),outDir()])">Batch Analyze</button>
+    <button data-mode="shizuku" onclick="run('bash',['extras/scripts/full-pipeline.sh',apk()])">Full Pipeline</button>
+    <button data-mode="static" onclick="run('bash',['extras/scripts/batch-analyze.sh',apkDir(),outDir()])">Batch Analyze</button>
   </div>
   <div class="tool-group">
     <h3>Utilities</h3>

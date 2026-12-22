@@ -80,22 +80,6 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  if (url.pathname === '/api/run' && req.method === 'POST') {
-    let body = '';
-    req.on('data', d => body += d);
-    req.on('end', () => {
-      try {
-        const { tool, args } = JSON.parse(body);
-        const result = runTool(tool, args || []);
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify(result));
-      } catch (e) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: String(e) }));
-      }
-    });
-    return;
-  }
   let filePath = path.join(__dirname, 'public', url.pathname === '/' ? 'index.html' : url.pathname);
   if (!fs.existsSync(filePath)) {
     res.writeHead(404); res.end('Not found'); return;
@@ -106,6 +90,6 @@ const server = http.createServer((req, res) => {
   res.end(fs.readFileSync(filePath));
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, '127.0.0.1', () => {
   console.log(`REA Workbench running at http://localhost:${PORT} (mode: ${currentMode})`);
 });

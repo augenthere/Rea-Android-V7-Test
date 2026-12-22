@@ -7,7 +7,7 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WS="$ROOT/.."
-REA6="$ROOT/rea6.sh"
+REA6="$ROOT/rea7.sh"
 IDENTIFY="$ROOT/identify-file.sh"
 PASS=0
 FAIL=0
@@ -111,9 +111,9 @@ echo ""
 # ── Category 1: Basic Commands (1-10) ──
 echo "--- Category 1: Basic Commands ---"
 
-run_test "11. rea6.sh --version" "bash $REA6_Q --version" 0
+run_test "11. rea7.sh --version" "bash $REA6_Q --version" 0
 run_contains "12. Version shows 7.0.0" "bash $REA6_Q --version" "7.0.0"
-run_test "13. rea6.sh help" "bash $REA6_Q help" 0
+run_test "13. rea7.sh help" "bash $REA6_Q help" 0
 run_contains "14. Help lists analyze" "bash $REA6_Q help" "analyze"
 run_contains "15. Help lists decompile" "bash $REA6_Q help" "decompile"
 run_contains "16. Help lists status" "bash $REA6_Q help" "status"
@@ -201,26 +201,26 @@ run_test "70. Clean up output dir" "rm -rf ./output" 0
 echo ""
 echo "--- Category 7: Individual Commands ---"
 
-run_test "71. rea6.sh clean --list" "bash $REA6_Q clean --list" 0
-run_test "72. rea6.sh cache stats" "bash $REA6_Q cache stats" 0
-run_test "73. rea6.sh cache clean" "bash $REA6_Q cache clean" 0
-run_test "74. rea6.sh kuna-available" "bash $REA6_Q kuna-available" 0
-run_test "75. rea6.sh zword-available" "bash $REA6_Q zword-available" 0
-run_test "76. rea6.sh fission-available" "bash $REA6_Q fission-available" 0
-run_test "77. rea6.sh scan unknown file" "bash $REA6_Q scan $UNKNOWN_Q" 0
-run_test "78. rea6.sh report on empty dir" "bash $REA6_Q report /tmp/rea_smoke" 0
-run_test "79. rea6.sh symbol-recovery on text" "bash $REA6_Q symbol-recovery $TEXT_Q" 0
-run_test "80. rea6.sh vuln-scan on text" "bash $REA6_Q vuln-scan $TEXT_Q" 0
-run_test "81. rea6.sh crypto on text" "bash $REA6_Q crypto $TEXT_Q" 0
-run_test "82. rea6.sh callgraph on text" "bash $REA6_Q callgraph $TEXT_Q" 0
-run_test "83. rea6.sh triage on ELF" "bash $REA6_Q triage $ELF64_Q /tmp/rea_smoke/triage_out" 0
-run_test "84. rea6.sh native-analyze ELF" "bash $REA6_Q native-analyze $ELF64_Q /tmp/rea_smoke/native_out" 1
-run_test "85. rea6.sh decompile-native ELF" "bash $REA6_Q decompile-native $ELF64_Q /tmp/rea_smoke/decomp_out.txt" 1
-run_test "86. rea6.sh analyze ELF" "bash $REA6_Q analyze $ELF64_Q /tmp/rea_smoke/analyze_out" 1
-run_test "87. rea6.sh analyze APK" "bash $REA6_Q analyze $APK_Q /tmp/rea_smoke/analyze_apk_out" 1
-run_test "88. rea6.sh decompile ELF" "bash $REA6_Q decompile $ELF64_Q" 1
-run_test "89. rea6.sh identify APK" "bash $REA6_Q identify $APK_Q" 1
-run_test "90. rea6.sh anti-bla on ELF" "bash $REA6_Q anti-bla $ELF64_Q /tmp/rea_smoke/bla_out" 0
+run_test "71. rea7.sh clean --list" "bash $REA6_Q clean --list" 0
+run_test "72. rea7.sh cache stats" "bash $REA6_Q cache stats" 0
+run_test "73. rea7.sh cache clean" "bash $REA6_Q cache clean" 0
+run_test "74. rea7.sh kuna-available" "bash $REA6_Q kuna-available" 0
+run_test "75. rea7.sh zword-available" "bash $REA6_Q zword-available" 0
+run_test "76. rea7.sh fission-available" "bash $REA6_Q fission-available" 0
+run_test "77. rea7.sh scan unknown file" "bash $REA6_Q scan $UNKNOWN_Q" 0
+run_test "78. rea7.sh report on empty dir" "bash $REA6_Q report /tmp/rea_smoke" 0
+run_test "79. rea7.sh symbol-recovery on text" "bash $REA6_Q symbol-recovery $TEXT_Q" 0
+run_test "80. rea7.sh vuln-scan on text" "bash $REA6_Q vuln-scan $TEXT_Q" 0
+run_test "81. rea7.sh crypto on text" "bash $REA6_Q crypto $TEXT_Q" 0
+run_test "82. rea7.sh callgraph on text" "bash $REA6_Q callgraph $TEXT_Q" 0
+run_test "83. rea7.sh triage on ELF" "bash $REA6_Q triage $ELF64_Q /tmp/rea_smoke/triage_out" 0
+run_test "84. rea7.sh native-analyze ELF" "bash $REA6_Q native-analyze $ELF64_Q /tmp/rea_smoke/native_out" 1
+run_test "85. rea7.sh decompile-native ELF" "bash $REA6_Q decompile-native $ELF64_Q /tmp/rea_smoke/decomp_out.txt" 1
+run_test "86. rea7.sh analyze ELF" "bash $REA6_Q analyze $ELF64_Q /tmp/rea_smoke/analyze_out" 1
+run_test "87. rea7.sh analyze APK" "bash $REA6_Q analyze $APK_Q /tmp/rea_smoke/analyze_apk_out" 1
+run_test "88. rea7.sh decompile ELF" "bash $REA6_Q decompile $ELF64_Q" 1
+run_test "89. rea7.sh identify APK" "bash $REA6_Q identify $APK_Q" 1
+run_test "90. rea7.sh anti-bla on ELF" "bash $REA6_Q anti-bla $ELF64_Q /tmp/rea_smoke/bla_out" 0
 
 # ── Category 8: Batch Intelligence (81-90) ──
 echo ""
@@ -249,7 +249,7 @@ run_test "105. File with spaces" "printf '\\x7fELF\\x02' > '/tmp/rea_smoke/test 
 run_test "106. identify-file.sh --json valid" "bash $IDENTIFY_Q $ELF64_Q --identify-only --json 2>&1 | python3 -m json.tool >/dev/null 2>&1" 0
 run_test "107. identify-file.sh --no-cache" "bash $IDENTIFY_Q $ELF64_Q --no-cache >/dev/null 2>&1" 1
 run_test "108. identify-file.sh --no-fallback" "bash $IDENTIFY_Q $ELF64_Q --no-fallback >/dev/null 2>&1" 1
-run_test "109. rea6.sh --json flag parsed" "bash $REA6_Q --json status >/dev/null 2>&1 || true" 0
+run_test "109. rea7.sh --json flag parsed" "bash $REA6_Q --json status >/dev/null 2>&1 || true" 0
 run_test "110. All smoke tests summary" "echo 'Tests complete'" 0
 
 # ── Cleanup ──

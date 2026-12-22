@@ -37,12 +37,21 @@ def install_plugin(path):
         print(f"Plugin file not found: {path}")
         sys.exit(1)
     name = os.path.basename(path)
+    if not name.endswith(".py") or "/" in name or "\\" in name or ".." in name:
+        print("Invalid plugin filename"); sys.exit(1)
     dest = os.path.join(PLUGIN_DIR, name)
+    if os.path.realpath(dest) != os.path.join(os.path.realpath(PLUGIN_DIR), name):
+        print("Path traversal blocked"); sys.exit(1)
     shutil.copy(path, dest)
     print(f"Installed: {name} → {PLUGIN_DIR}")
 
 def run_plugin(name, target, extra_args):
-    plugin_path = os.path.join(PLUGIN_DIR, name if name.endswith('.py') else name + '.py')
+    safe_name = os.path.basename(name if name.endswith('.py') else name + '.py')
+    if safe_name != name and safe_name != name + '.py':
+        print("Invalid plugin name"); sys.exit(1)
+    plugin_path = os.path.join(PLUGIN_DIR, safe_name)
+    if os.path.realpath(plugin_path) != os.path.join(os.path.realpath(PLUGIN_DIR), safe_name):
+        print("Path traversal blocked"); sys.exit(1)
     if not os.path.exists(plugin_path):
         print(f"Plugin not found: {name}")
         sys.exit(1)

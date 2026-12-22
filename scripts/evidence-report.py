@@ -61,12 +61,12 @@ def build_report(outdir, title):
                     pass
         sections.append(('APK Overview', f"""
             <table class="info-table">
-            <tr><td>Package</td><td>{info.get('package','N/A')}</td></tr>
-            <tr><td>Version</td><td>{info.get('version_name','N/A')} ({info.get('version_code','N/A')})</td></tr>
-            <tr><td>minSdk</td><td>{info.get('min_sdk','N/A')}</td></tr>
-            <tr><td>targetSdk</td><td>{info.get('target_sdk','N/A')}</td></tr>
-            <tr><td>Classes</td><td>{loaded.get('class_count','N/A')}</td></tr>
-            <tr><td>Resources</td><td>{loaded.get('resource_count','N/A')}</td></tr>
+            <tr><td>Package</td><td>{html.escape(str(info.get('package','N/A')))}</td></tr>
+            <tr><td>Version</td><td>{html.escape(str(info.get('version_name','N/A')))}) ({html.escape(str(info.get('version_code','N/A')))})</td></tr>
+            <tr><td>minSdk</td><td>{html.escape(str(info.get('min_sdk','N/A')))}</td></tr>
+            <tr><td>targetSdk</td><td>{html.escape(str(info.get('target_sdk','N/A')))}</td></tr>
+            <tr><td>Classes</td><td>{html.escape(str(loaded.get('class_count','N/A')))}</td></tr>
+            <tr><td>Resources</td><td>{html.escape(str(loaded.get('resource_count','N/A')))}</td></tr>
             <tr><td>Permissions</td><td>{len(info.get('permissions',[]))}</td></tr>
             </table>
         """))

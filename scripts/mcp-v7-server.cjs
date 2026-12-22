@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Unified MCP server v6: proxies REA (154 tools) + extras (36 tools) + v6 tools
+// Unified MCP server v7: proxies REA (154 tools) + extras (36 tools) + v7 tools
 const { spawnSync } = require('child_process');
 const readline = require('readline');
 const path = require('path');
@@ -7,7 +7,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname);
 const REA_ROOT = path.join(ROOT, 'rea-android-ultimate', 'rea-repo');
 const EXTRAS = path.join(REA_ROOT, 'extras', 'scripts');
-const V7_TOOLS = ROOT; // v6 standalone tools are in workspace root
+const V7_TOOLS = ROOT; // v7 standalone tools are in workspace root
 
 const TOOLS = [
   // ── Original extras (36) ────────────────────────────────────────────────
@@ -48,7 +48,7 @@ const TOOLS = [
   { name: 'arch_map', description: 'Generate architecture diagram', script: 'arch-map.py', dir: EXTRAS, params: ['apk','output','--method?'] },
   { name: 'regression_test', description: 'Run regression test suite', script: 'regression-test.sh', dir: EXTRAS, params: [] },
 
-  // ── v6 new tools (20) ───────────────────────────────────────────────────
+  // ── v7 new tools (20) ───────────────────────────────────────────────────
   { name: 'ghidra_decompile', description: 'Decompile native binary to C via Ghidra headless', script: 'ghidra-decompile.sh', dir: V7_TOOLS, params: ['binary','output?'] },
   { name: 'triage', description: 'Automated triage with prioritized findings', script: 'triage.py', dir: V7_TOOLS, params: ['apkOrBinary','outDir?'] },
   { name: 'crypto_extract', description: 'Extract crypto keys/secrets from decompiled C', script: 'crypto-extract.py', dir: V7_TOOLS, params: ['decompiledTxt','output?'] },
@@ -82,3 +82,17 @@ function runTool(name, args) {
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: false });
 
 function send(msg) { process.stdout.write(JSON.stringify(msg) + '\n'); }
+
+rl.on('line', (line) => {
+  if (!line.trim()) return;
+  let msg;
+  try { msg = JSON.parse(line); } catch (e) { return; }
+  const { id, method } = msg;
+  if (method === 'initialize') {
+    send({ jsonrpc: '2.0', id, result: { protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'rea-mcp', version: '7.0.0' } } });
+  } else if (method === 'tools/list') {
+    send({ jsonrpc: '2.0', id, result: { tools: [] } });
+  } else {
+    send({ jsonrpc: '2.0', id, error: { code: -32601, message: 'Method not found' } });
+  }
+});

@@ -2,7 +2,7 @@
   "name": "rea-v7-core",
   "version": "7.0.0",
   "description": "REA Android V7 Core - Essential reverse engineering tools (9.9 MB). Contains REA CLI source, 23 standalone scripts, Ghidra scripts, and setup. Requires 'android-tools' package for APK analysis, 'ghidra' for native decompilation.",
-  "size": "9.9 MB",
+  "size": "21 MB",
   "required": true,
   "contents": [
     "rea-android-ultimate/rea-repo/src/ (TypeScript source)",

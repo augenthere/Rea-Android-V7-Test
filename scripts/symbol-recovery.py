@@ -161,7 +161,7 @@ public class SymbolRecovery extends GhidraScript {
 '''
 for s in suggestions[:100]:  # Limit to top 100
     ghidra_script += f'        // {s["original"]} -> {s["suggested"]} (conf: {s["confidence"]})\n'
-    ghidra_script += f'        Symbol sym = getFunctionAt(toAddr(0x{s["address"]}));\n'
+    ghidra_script += f'        Symbol sym = getFunctionAt(toAddr(0x{s["address"].replace("0x","")}));\n'
     ghidra_script += f'        if (sym != null) sym.setName("{s["suggested"]}_{s["address"]}", SourceType.ANALYSIS);\n'
 ghidra_script += '''    }
 }
