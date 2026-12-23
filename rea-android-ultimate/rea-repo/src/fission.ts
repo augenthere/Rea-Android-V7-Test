@@ -4,6 +4,9 @@
  * Provides Fission decompiler integration as an alternative to Ghidra.
  */
 
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+
 export interface FissionConfig {
   binaryPath: string;
   resourceRoot: string;
@@ -27,20 +30,17 @@ export interface DecompilerOption {
   available: boolean;
 }
 
-const FISSION_HOME = "/data/local/tmp/androidharness-scratch/fission/fission-aarch64-linux-android";
-const FISSION_RESOURCE_ROOT = "/data/local/tmp/androidharness-scratch/fission/fission-aarch64-linux-android/share/fission";
+const FISSION_HOME =
+  process.env.FISSION_HOME ??
+  "/data/local/tmp/androidharness-scratch/fission/fission-aarch64-linux-android";
 
 export function isFissionAvailable(): boolean {
-  const fs = require("node:fs");
-  try {
-    return require("node:fs").existsSync(`${FISSION_HOME}/bin/fission_cli`);
-  } catch {
-    return false;
-  }
+  return existsSync(`${FISSION_HOME}/bin/fission_cli`);
 }
 
 export function getDecompilerOptions(): DecompilerOption[] {
-  const ghidraAvailable = true; // Ghidra is always available if setup completed
+  const ghidraHome = process.env.GHIDRA_HOME || "/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/ghidra/ghidra_11.0_DEV";
+  const ghidraAvailable = existsSync(`${ghidraHome}/support/analyzeHeadless`);
   const fissionAvailable = isFissionAvailable();
 
   return [
@@ -110,7 +110,11 @@ export async function promptDecompilerChoice(): Promise<DecompilerChoice> {
   // For non-interactive use, default to Ghidra if available
   // In real CLI, would prompt user; here we default to Ghidra
   const available = options.filter((o) => o.available);
-  const defaultChoice = available.find((o) => o.name === "Ghidra") || available[0];
+  const defaultChoice = available.find((o) => o.name === "Ghidra") ?? available[0];
+
+  if (!defaultChoice) {
+    return { selected: "ghidra", reason: "No decompiler available; Ghidra not installed" };
+  }
 
   return {
     selected: defaultChoice.name.toLowerCase() as "ghidra" | "fission",
@@ -119,21 +123,13 @@ export async function promptDecompilerChoice(): Promise<DecompilerChoice> {
 }
 
 export async function runFissionDecomp(config: FissionConfig): Promise<FissionResult> {
-  const { spawn } = require("node:child_process");
-  const fs = require("node:fs");
-
-  if (!fs.existsSync(config.binaryPath)) {
+  if (!existsSync(config.binaryPath)) {
     return { success: false, error: `Binary not found: ${config.binaryPath}` };
   }
 
-  if (!config.resourceRoot || !require("node:fs").existsSync(config.resourceRoot)) {
+  if (!config.resourceRoot || !existsSync(config.resourceRoot)) {
     return { success: false, error: "Fission resource root not found. Run setup first." };
   }
-
-  const binaryName = config.binaryPath.split("/").pop() || "binary";
-  const outputPath = config.functionAddress
-    ? `/tmp/fission_decomp_${Date.now()}.txt`
-    : `/tmp/fission_decomp_${binaryName}_${Date.now()}.txt`;
 
   const args = [
     "--resource-root",
@@ -150,8 +146,6 @@ export async function runFissionDecomp(config: FissionConfig): Promise<FissionRe
     // Default: try to decompile entry point or first function
     args.push("--all");
   }
-
-  const timeout = config.timeoutMs || 300000;
 
   return new Promise((resolve) => {
     const child = spawn(`${FISSION_HOME}/bin/fission_cli`, args, {
