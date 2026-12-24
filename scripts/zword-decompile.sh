@@ -7,19 +7,20 @@
 # 42x faster than Ghidra, 41x less CPU, 44x less memory.
 set -euo pipefail
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
-    echo "decompiler wrapper help"
+    echo "Zword decompiler wrapper"
     echo ''
-    echo 'Usage: bash decompile.sh <binary> [output.txt] [--timeout SECONDS]'
+    echo 'Usage: bash zword-decompile.sh <binary> [output.txt] [--timeout SECONDS]'
     exit 0
 fi
 
-
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WS="$ROOT/.."
-SCRATCH="/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port"
-ZWORD_HOME="/data/local/tmp/androidharness-scratch/zword/zword-aarch64-linux"
+GIBC="/data/local/tmp/androidharness-scratch/glibc-ubuntu/usr/lib/aarch64-linux-gnu"
+GIBC_LD="$GIBC/ld-linux-aarch64.so.1"
+GIBC_LIB="$GIBC"
 
 # Check if Zword is installed
+ZWORD_HOME="/data/local/tmp/androidharness-scratch/zword/zword-v0.2.2-aarch64-unknown-linux-gnu"
 if [[ ! -f "$ZWORD_HOME/zword" ]] && [[ ! -f "$ZWORD_HOME/bin/zword" ]]; then
     echo "ERROR: Zword not found at $ZWORD_HOME" >&2
     echo "  Install with: bash setup-v7.sh zword" >&2
@@ -58,7 +59,21 @@ BASENAME="$(basename "$BINARY")"
 OUTPUT="${OUTPUT:-${BASENAME}_zword_decompiled.txt}"
 
 echo "=== Zword decompilation: $BASENAME ==="
-"$ZWORD_BIN" decompile "$BINARY" -o "$OUTPUT" 2>&1 || {
+STORE="/data/local/tmp/androidharness-scratch/zword-store"
+rm -rf "$STORE" && mkdir -p "$STORE" && chmod 700 "$STORE"
+
+# Sweep prepare
+LD_PRELOAD="/data/local/tmp/androidharness-scratch/linkat_shim.so" LD_LIBRARY_PATH="$GIBC" "$GIBC/ld-linux-aarch64.so.1" "$ZWORD_BIN" sweep-prepare "$BINARY" --store "$STORE" >/dev/null 2>&1
+
+# Get sweep ID
+SWEEP=$(LD_PRELOAD="/data/local/tmp/androidharness-scratch/linkat_shim.so" LD_LIBRARY_PATH="$GIBC" "$GIBC/ld-linux-aarch64.so.1" "$ZWORD_BIN" sweep-prepare "$BINARY" --store "$STORE" 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("sweep_id",""))')
+
+# Sweep run (all candidates)
+LD_PRELOAD="/data/local/tmp/androidharness-scratch/linkat_shim.so" LD_LIBRARY_PATH="$GIBC" "$GIBC/ld-linux-aarch64.so.1" "$ZWORD_BIN" sweep-run "$BINARY" "$SWEEP" --store "$STORE" --all >/dev/null 2>&1
+
+# Sweep export to output file
+rm -f "$OUTPUT"
+LD_PRELOAD="/data/local/tmp/androidharness-scratch/linkat_shim.so" LD_LIBRARY_PATH="$GIBC" "$GIBC/ld-linux-aarch64.so.1" "$ZWORD_BIN" sweep-export "$BINARY" --store "$STORE" --output "$OUTPUT" >/dev/null 2>&1 || {
     echo "Zword decompilation failed, falling back to rizin..." >&2
     rizin -q -c "aaa; pdc" "$BINARY" > "$OUTPUT" 2>&1
 }
