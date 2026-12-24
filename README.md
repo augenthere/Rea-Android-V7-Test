@@ -238,7 +238,7 @@ REA-V7/
 | `rea-v7-core.zip` | 21 MB | (see release) |
 | `rea-v7-android-tools.zip` | 60.5 MB | (see release) |
 | `rea-v7-ghidra.zip` | 380.5 MB | (see release) |
-| `rea-v7-fission.zip` | 90.7 MB | (see release) |
+| `rea-v7-fission.zip` | 101 MB | (see release) |
 | `rea-v7-kuna.zip` | 34.0 MB | (see release) |
 | `rea-v7-zword.zip` | 29.8 MB | (see release) |
 

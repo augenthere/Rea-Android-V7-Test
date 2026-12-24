@@ -91,7 +91,7 @@ emit_text() {
 
 # ── Tool availability checks ──
 check_ghidra()  { [[ -d "$SCRATCH/ghidra/ghidra_11.0_DEV" ]] && echo "installed" || echo "missing"; }
-check_fission() { [[ -f "$SCRATCH/fission/fission-aarch64-linux-android/bin/fission_cli" ]] && echo "installed" || echo "missing"; }
+check_fission() { [[ -f "$SCRATCH/fission-android/fission-aarch64-linux-android/bin/fission_cli" ]] && echo "installed" || echo "missing"; }
 check_kuna()    { [[ -f "$SCRATCH/kuna/kuna-aarch64-linux/kuna" || -f "$SCRATCH/kuna/kuna-aarch64-linux/bin/kuna" ]] && echo "installed" || echo "missing"; }
 check_zword()   { [[ -f "$SCRATCH/zword/zword-aarch64-linux/zword" || -f "$SCRATCH/zword/zword-aarch64-linux/bin/zword" ]] && echo "installed" || echo "missing"; }
 check_rizin()   { command -v rizin >/dev/null 2>&1 && echo "installed" || echo "missing"; }
@@ -113,7 +113,7 @@ check_deps_ghidra() {
 }
 
 check_deps_fission() {
-    [[ -f "$SCRATCH/fission/fission-aarch64-linux-android/bin/fission_cli" ]] && echo "ok" || echo "missing:fission_binary"
+    [[ -f "$SCRATCH/fission-android/fission-aarch64-linux-android/bin/fission_cli" ]] && echo "ok" || echo "missing:fission_binary"
 }
 
 check_deps_kuna() {
@@ -338,7 +338,7 @@ run_best_tool_with_fallback() {
                 fission)
                     tool_out="${outdir}/${target%.*}_fission.txt"
                     source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh 2>/dev/null || true
-                    export FISSION_HOME="$SCRATCH/fission/fission-aarch64-linux-android"
+                    export FISSION_HOME="$SCRATCH/fission-android/fission-aarch64-linux-android"
                     export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
                     "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" decomp "$target" > "$tool_out" 2>&1 || true
                     ;;

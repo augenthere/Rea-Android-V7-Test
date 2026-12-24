@@ -74,7 +74,7 @@ select_best_tool() {
             for t in ghidra fission kuna zword rizin; do
                 case "$t" in
                     ghidra)  [[ -d "$SCRATCH/ghidra/ghidra_11.0_DEV" ]] && echo "$t" && return 0 ;;
-                    fission) [[ -f "$SCRATCH_ALT/fission/fission-aarch64-linux-android/bin/fission_cli" ]] && echo "$t" && return 0 ;;
+                    fission) [[ -f "$SCRATCH_ALT/fission-android/fission-aarch64-linux-android/bin/fission_cli" ]] && echo "$t" && return 0 ;;
                     kuna)    ( [[ -f "$SCRATCH_ALT/kuna/kuna-aarch64-linux/kuna" ]] || [[ -f "$SCRATCH_ALT/kuna/kuna-aarch64-linux/bin/kuna" ]] ) && echo "$t" && return 0 ;;
                     zword)   ( [[ -f "$SCRATCH_ALT/zword/zword-aarch64-linux/zword" ]] || [[ -f "$SCRATCH_ALT/zword/zword-aarch64-linux/bin/zword" ]] ) && echo "$t" && return 0 ;;
                     rizin)   command -v rizin >/dev/null 2>&1 && echo "$t" && return 0 ;;
@@ -225,8 +225,7 @@ case "$cmd" in
             ghidra)
                 bash "$ROOT/ghidra-decompile.sh" "$TARGET" "$OUTPUT" ;;
             fission)
-                source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh 2>/dev/null || true
-                export FISSION_HOME="$SCRATCH_ALT/fission/fission-aarch64-linux-android"
+                export FISSION_HOME="$SCRATCH_ALT/fission-android/fission-aarch64-linux-android"
                 export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
                 "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" decomp "$TARGET" > "$OUTPUT" 2>&1 || true
                 ;;
@@ -281,14 +280,12 @@ for c in raw.get('calls',[]):
         fi
         ;;
     fission-available)
-        source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh 2>/dev/null || true
-        export FISSION_HOME="$SCRATCH_ALT/fission/fission-aarch64-linux-android"
+        export FISSION_HOME="$SCRATCH_ALT/fission-android/fission-aarch64-linux-android"
         export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
         "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" info /system/lib64/libc.so 2>/dev/null && echo "Fission installed" || echo "Fission not installed"
         ;;
     fission-info)
-        source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh 2>/dev/null || true
-        export FISSION_HOME="$SCRATCH_ALT/fission/fission-aarch64-linux-android"
+        export FISSION_HOME="$SCRATCH_ALT/fission-android/fission-aarch64-linux-android"
         export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
         "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" info /system/lib64/libc.so 2>/dev/null || true
         ;;
@@ -296,8 +293,7 @@ for c in raw.get('calls',[]):
         TARGET="${1:-}"
         shift
         ARGS=("$@")
-        source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh 2>/dev/null || true
-        export FISSION_HOME="$SCRATCH_ALT/fission/fission-aarch64-linux-android"
+        export FISSION_HOME="$SCRATCH_ALT/fission-android/fission-aarch64-linux-android"
         export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
         "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" decomp "$TARGET" "${ARGS[@]}" 2>&1 || true
         ;;
@@ -306,8 +302,7 @@ for c in raw.get('calls',[]):
         TARGET="${1:-}"
         shift
         ARGS=("$@")
-        source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh 2>/dev/null || true
-        export FISSION_HOME="$SCRATCH_ALT/fission/fission-aarch64-linux-android"
+        export FISSION_HOME="$SCRATCH_ALT/fission-android/fission-aarch64-linux-android"
         export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
         "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" decomp "$TARGET" "${ARGS[@]}" --all 2>&1 || true
         ;;
