@@ -1,3 +1,5 @@
+![REA Android V7 Banner](banner.svg)
+
 # REA Android V7
 
 > **Reverse Engineer Anything — Android Edition**
