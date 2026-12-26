@@ -15,7 +15,7 @@ REA Android V7 is a modular, offline-first reverse engineering toolkit for Andro
 - **Native analysis:** Ghidra C pseudocode, rizin disassembly, Fission, Kuna, and Zword decompilation for ELF/SO binaries.
 - **Security tooling:** vulnerability scanning, malware triage, hardcoded-secret detection, and anti-BLA countermeasures.
 - **Reporting:** HTML evidence reports, call graphs, symbol recovery, and batch analysis.
-- **Agent integration:** MCP server, web dashboard, and 100+ CLI commands for automated workflows.
+- **Agent integration (optional):** MCP server, web dashboard, and 100+ CLI commands for automated workflows.
 - **Modular installs:** core is small; heavy toolchains are separate packages.
 
 
@@ -313,7 +313,7 @@ REA Android V7 is a comprehensive, offline-first reverse engineering toolkit des
 
 **Evidence-driven.** Every analysis produces structured evidence bundles that can be combined, compared, exported, and imported across sessions. Evidence is not lost between runs.
 
-**MCP-native.** Includes a Model Context Protocol server exposing 263 tools for AI agent integration, allowing AI coding assistants to drive REA programmatically.
+**Optional MCP integration.** Includes a Model Context Protocol server exposing 263 tools for AI agents that want structured tool calls; the CLI remains the primary interface.
 
 ## What REA Can Analyze (Verified Working)
 

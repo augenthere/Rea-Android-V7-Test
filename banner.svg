@@ -31,7 +31,7 @@
     <rect x="236" y="252" width="150" height="38" rx="19" fill="rgba(244,114,182,.14)" stroke="#f472b6"/>
     <text x="311" y="277" fill="#f9a8d4" text-anchor="middle">6 decompilers</text>
     <rect x="400" y="252" width="132" height="38" rx="19" fill="rgba(45,212,191,.12)" stroke="#2dd4bf"/>
-    <text x="466" y="277" fill="#99f6e4" text-anchor="middle">MCP server</text>
+    <text x="466" y="277" fill="#99f6e4" text-anchor="middle">Optional MCP</text>
     <rect x="546" y="252" width="164" height="38" rx="19" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)"/>
     <text x="628" y="277" fill="#e2e8f0" text-anchor="middle">Web dashboard</text>
   </g>
