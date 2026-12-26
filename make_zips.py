@@ -8,11 +8,13 @@ PACKAGE_FILES = {
     "rea-v7-core": [
         "README.md",
         "CREDITS.txt",
+        "setup-v7.sh",
         "scripts",
         "rea-android-ultimate/rea-repo/src",
         "rea-android-ultimate/rea-repo/scripts",
         "rea-android-ultimate/rea-repo/extras",
         "rea-android-ultimate/rea-repo/package.json",
+        "rea-android-ultimate/workbench",
     ],
     "rea-v7-android-tools": [
         "rea-android-ultimate/.harness/bin/aapt2",
