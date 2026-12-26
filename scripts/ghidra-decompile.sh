@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ghidra headless decompiler wrapper with rizin fallback for Android
+# Ghidra headless decompiler wrapper for Android
 # Usage: bash ghidra-decompile.sh <binary> [output.txt] [--timeout SECONDS] [--functions-only] [--heap-size SIZE]
 #
 # On Android, Ghidra's decompiler binary cannot be launched via Java's ProcessBuilder
@@ -126,24 +126,8 @@ if timeout "$TIMEOUT" "$GHIDRA_DIR/support/launch.sh" \
         exit 1
     fi
 else
-    echo "Ghidra timed out or failed. Trying rizin fallback..."
-    if command -v rizin >/dev/null 2>&1; then
-        echo "Running rizin decompilation..."
-        export PATH="$JAVA_HOME/bin:$SCRATCH/.harness/bin:$PATH"
-        export LD_LIBRARY_PATH="/data/local/tmp/androidharness/com.androidharness.app/linux/lib:$SCRATCH/.harness/lib:$JAVA_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/lib/jli"
-        if rizin -q -c "aaa; pdc" "$BINARY" > "$OUTPUT" 2>&1; then
-            if [ -f "$OUTPUT" ] && [ -s "$OUTPUT" ]; then
-                echo "Rizin fallback succeeded."
-            else
-                echo "Rizin fallback also failed. Output file: $OUTPUT"
-                exit 1
-            fi
-        else
-            echo "Rizin fallback also failed."
-            exit 1
-        fi
-    else
-        echo "ERROR: Neither Ghidra nor rizin available for decompilation."
-        exit 1
-    fi
+    echo "Ghidra decompilation failed. Output file: $OUTPUT"
+    ls -la "$OUTPUT" 2>/dev/null || echo "Output file does not exist"
+    echo "Ghidra log: $GHIDRA_LOG"
+    exit 1
 fi

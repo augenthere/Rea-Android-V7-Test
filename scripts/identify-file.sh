@@ -300,98 +300,82 @@ run_best_tool_with_fallback() {
 
     json_str_set "best_tool" "$best_available"
 
-    # ── Auto-run with fallback ──
+    # ── Run selected tool only ──
     local ran_tool=""
     local ran_output=""
 
     if [[ -n "$best_available" ]]; then
-        # Try tools in priority order until one succeeds
-        for tool in "${tools[@]}"; do
-            local status deps
-            case "$tool" in
-                ghidra)  status=$(check_ghidra); deps=$(check_deps_ghidra) ;;
-                fission) status=$(check_fission); deps=$(check_deps_fission) ;;
-                kuna)    status=$(check_kuna); deps=$(check_deps_kuna) ;;
-                zword)   status=$(check_zword); deps=$(check_deps_zword) ;;
-                rizin)   status=$(check_rizin); deps=$(check_deps_rizin) ;;
-                jadx)    status=$(check_jadx); deps=$(check_deps_jadx) ;;
-                apktool) status=$(check_apktool); deps=$(check_deps_apktool) ;;
-                aapt2)   status=$(check_aapt2); deps=$(check_deps_aapt2) ;;
-                *)       status="unknown"; deps="ok" ;;
-            esac
+        tool="$best_available"
+        if [[ $JSON_MODE -eq 0 ]]; then
+            echo -e "${C_GREEN}[ACTION]${C_RESET} Running $tool on $target"
+        fi
 
-            if [[ "$status" != "installed" || "$deps" != "ok" ]]; then
-                if [[ "$NO_FALLBACK" -eq 1 ]]; then continue; fi
-                continue
-            fi
+        local tool_out=""
+        case "$tool" in
+            ghidra)
+                tool_out="${outdir}/${target%.*}_decompiled.txt"
+                bash "$ROOT/ghidra-decompile.sh" "$target" "$tool_out" 2>&1 || true
+                ;;
+            fission)
+                tool_out="${outdir}/${target%.*}_fission.txt"
+                source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh 2>/dev/null || true
+                export FISSION_HOME="$SCRATCH/fission-android/fission-aarch64-linux-android"
+                export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
+                "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" decomp "$target" > "$tool_out" 2>&1 || true
+                ;;
+            kuna)
+                tool_out="${outdir}/${target%.*}_kuna.txt"
+                bash "$ROOT/kuna-decompile.sh" "$target" > "$tool_out" 2>&1 || true
+                ;;
+            zword)
+                tool_out="${outdir}/${target%.*}_zword.txt"
+                bash "$ROOT/zword-decompile.sh" "$target" > "$tool_out" 2>&1 || true
+                ;;
+            rizin)
+                tool_out="${outdir}/${target%.*}_rizin.txt"
+                command -v rizin >/dev/null 2>&1 && rizin -q -i "$target" > "$tool_out" 2>&1 || true
+                ;;
+            jadx)
+                tool_out="${outdir}/jadx"
+                java -jar "$WS/.harness/jadx/lib/jadx-headless-mcp-0.7.1-all.jar" -d "$tool_out" "$target" 2>&1 || true
+                ;;
+            apktool)
+                tool_out="${outdir}/apktool"
+                java -jar "$WS/.harness/apktool.jar" d "$target" -o "$tool_out" 2>&1 || true
+                ;;
+            aapt2)
+                tool_out="${outdir}/${target%.*}_aapt2.txt"
+                aapt2 dump badging "$target" > "$tool_out" 2>&1 || true
+                ;;
+        esac
 
-            if [[ $JSON_MODE -eq 0 ]]; then
-                echo -e "${C_GREEN}[ACTION]${C_RESET} Trying $tool on $target"
-            fi
-
-            local tool_out=""
-            case "$tool" in
-                ghidra)
-                    tool_out="${outdir}/${target%.*}_decompiled.txt"
-                    bash "$ROOT/ghidra-decompile.sh" "$target" "$tool_out" 2>&1 || true
-                    ;;
-                fission)
-                    tool_out="${outdir}/${target%.*}_fission.txt"
-                    source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh 2>/dev/null || true
-                    export FISSION_HOME="$SCRATCH/fission-android/fission-aarch64-linux-android"
-                    export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
-                    "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" decomp "$target" > "$tool_out" 2>&1 || true
-                    ;;
-                kuna)
-                    tool_out="${outdir}/${target%.*}_kuna.txt"
-                    bash "$ROOT/kuna-decompile.sh" "$target" > "$tool_out" 2>&1 || true
-                    ;;
-                zword)
-                    tool_out="${outdir}/${target%.*}_zword.txt"
-                    bash "$ROOT/zword-decompile.sh" "$target" > "$tool_out" 2>&1 || true
-                    ;;
-                rizin)
-                    tool_out="${outdir}/${target%.*}_rizin.txt"
-                    command -v rizin >/dev/null 2>&1 && rizin -q -i "$target" > "$tool_out" 2>&1 || true
-                    ;;
-                jadx)
-                    tool_out="${outdir}/jadx"
-                    java -jar "$WS/.harness/jadx/lib/jadx-headless-mcp-0.7.1-all.jar" -d "$tool_out" "$target" 2>&1 || true
-                    ;;
-                apktool)
-                    tool_out="${outdir}/apktool"
-                    java -jar "$WS/.harness/apktool.jar" d "$target" -o "$tool_out" 2>&1 || true
-                    ;;
-                aapt2)
-                    tool_out="${outdir}/${target%.*}_aapt2.txt"
-                    aapt2 dump badging "$target" > "$tool_out" 2>&1 || true
-                    ;;
-            esac
-
-            # Check if output was produced
-            if [[ -n "$tool_out" ]] && [[ -e "$tool_out" ]]; then
-                local out_size
-                out_size=$(wc -c < "$tool_out" 2>/dev/null || echo 0)
-                if [[ "$out_size" -gt 0 ]]; then
-                    ran_tool="$tool"
-                    ran_output="$tool_out"
-                    json_str_set "ran_tool" "$tool"
-                    json_str_set "output_dir" "$outdir"
-                    if [[ $JSON_MODE -eq 0 ]]; then
-                        echo -e "${C_GREEN}[SUCCESS]${C_RESET} $tool produced output ($out_size bytes)"
-                    fi
-                    break
-                else
-                    if [[ $JSON_MODE -eq 0 ]]; then
-                        echo -e "${C_YELLOW}[FALLBACK]${C_RESET} $tool produced empty output, trying next..."
-                    fi
+        if [[ -n "$tool_out" ]] && [[ -e "$tool_out" ]]; then
+            local out_size
+            out_size=$(wc -c < "$tool_out" 2>/dev/null || echo 0)
+            if [[ "$out_size" -gt 0 ]]; then
+                ran_tool="$tool"
+                ran_output="$tool_out"
+                json_str_set "ran_tool" "$tool"
+                json_str_set "output_dir" "$outdir"
+                if [[ $JSON_MODE -eq 0 ]]; then
+                    echo -e "${C_GREEN}[SUCCESS]${C_RESET} $tool produced output ($out_size bytes)"
                 fi
             else
                 if [[ $JSON_MODE -eq 0 ]]; then
-                    echo -e "${C_YELLOW}[FALLBACK]${C_RESET} $tool failed, trying next..."
+                    echo -e "${C_RED}[ERROR]${C_RESET} $tool produced no output. Automatic fallback is disabled."
                 fi
+                json_str_set "exit_code" "1"
+                json_str_set "error" "selected_tool_failed"
+                return 1
             fi
-        done
+        else
+            if [[ $JSON_MODE -eq 0 ]]; then
+                echo -e "${C_RED}[ERROR]${C_RESET} $tool failed. Automatic fallback is disabled."
+            fi
+            json_str_set "exit_code" "1"
+            json_str_set "error" "selected_tool_failed"
+            return 1
+        fi
     fi
 
     # ── No tool worked ──
@@ -412,7 +396,7 @@ run_best_tool_with_fallback() {
             echo ""
             echo -e "Or install everything: ${C_BOLD}bash setup-v7.sh all${C_RESET}"
             echo ""
-            echo -e "Remote fallback: ${C_BOLD}bash remote-analyze.sh $target <host>${C_RESET}"
+            echo -e "Manual remote analysis: ${C_BOLD}bash remote-analyze.sh $target <host>${C_RESET}"
         fi
         json_str_set "exit_code" "1"
         json_str_set "error" "no_decompiler_available"

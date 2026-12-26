@@ -41,13 +41,13 @@ if (
 }
 
 const runtimeFiles = isMcpMode
-  ? ["dist/mcp/main.js"]
+  ? ["dist/main.js"]
   : isMcpDoctorMode
-    ? ["dist/mcp/main.js", "dist/cli-runtime/mcpDoctor.js"]
+    ? ["dist/main.js", "dist/mcpDoctor.js"]
     : [
-        "dist/cli-runtime/cli.js",
-        "dist/cli-runtime/cliOutput.js",
-        "dist/cli-runtime/cliResultOutput.js",
+        "dist/cli.js",
+        "dist/cliOutput.js",
+        "dist/cli/cliResultOutput.js",
       ];
 
 if (!(await compiledRuntimeExists(runtimeFiles))) {
@@ -56,12 +56,12 @@ if (!(await compiledRuntimeExists(runtimeFiles))) {
   );
   process.exitCode = 1;
 } else if (isMcpMode) {
-  const { runEntrypoint } = await import("../dist/mcp/main.js");
+  const { runEntrypoint } = await import("../dist/main.js");
   await runEntrypoint();
 } else if (isMcpDoctorMode) {
   guardClosedStdout();
   const { runProductionMcpDoctorCli } =
-    await import("../dist/cli-runtime/mcpDoctor.js");
+    await import("../dist/mcpDoctor.js");
   const result = await runProductionMcpDoctorCli(args.slice(2), {
     dispatcherPath: fileURLToPath(import.meta.url),
     packageRoot,
@@ -70,15 +70,15 @@ if (!(await compiledRuntimeExists(runtimeFiles))) {
   process.exitCode = result.exitCode;
 } else {
   const { cliConfigurationError, createCli } =
-    await import("../dist/cli-runtime/cli.js");
+    await import("../dist/cli.js");
   const { createCliResultOutput } =
-    await import("../dist/cli-runtime/cliResultOutput.js");
+    await import("../dist/cli/cliResultOutput.js");
   const {
     normalizeCliOutputArguments,
     renderCliOutputArgumentError,
     renderEmptyFilteredCliOutput,
     validateCliOutputArguments,
-  } = await import("../dist/cli-runtime/cliOutput.js");
+  } = await import("../dist/cliOutput.js");
   guardClosedStdout();
   const cliArgs = normalizeCliOutputArguments(args);
   const outputArguments = validateCliOutputArguments(cliArgs);

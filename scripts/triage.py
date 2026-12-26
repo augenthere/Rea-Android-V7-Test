@@ -138,7 +138,7 @@ if native_libs:
 # ── 4. Ghidra decompile (if binary) ─────────────────────────────────────────
 log("[4/6] Ghidra analysis...")
 if os.path.isfile(TARGET) and not TARGET.endswith('.apk'):
-    out, rc = run(f'bash $(dirname "$0")/../scripts/ghidra-decompile.sh "{TARGET}" "{OUTDIR}/ghidra_out.txt" 2>/dev/null', timeout=300)
+    out, rc = run(f'bash $(dirname "$0")/../scripts/ghidra-decompile.sh "{TARGET}" "{OUTDIR}/ghidra_out.txt" 2>/dev/null', timeout=30)
     if rc == 0 and os.path.exists(f"{OUTDIR}/ghidra_out.txt"):
         content = open(f"{OUTDIR}/ghidra_out.txt").read()
         func_count = content.count('=====')

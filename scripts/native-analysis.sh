@@ -2,8 +2,7 @@
 # Native binary analysis pipeline: REA + Ghidra + rizin
 # Usage: bash native-analysis.sh <binary_or_apk> [output_dir]
 #
-# Uses Ghidra for decompilation when available, automatically falls back
-# to rizin if Ghidra is not functional (e.g., missing libc++_shared.so).
+# Uses Ghidra for decompilation when available. Automatic fallback is disabled.
 set -euo pipefail
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
     echo "Usage: bash native-analysis.sh <binary_or_apk> [output_dir]"
@@ -71,8 +70,8 @@ if [ $IS_ARCHIVE -eq 1 ]; then
         echo ""
         echo "--- Analyzing: $name ---"
 
-        # Ghidra decompile (with rizin fallback inside)
-        bash "$WS/scripts/ghidra-decompile.sh" "$so" "$OUTDIR/${name}_decompiled.txt" || true
+        # Ghidra decompile (no automatic fallback)
+        bash "$WS/scripts/ghidra-decompile.sh" "$so" "$OUTDIR/${name}_decompiled.txt"
 
         # rizin standalone summary
         if command -v rizin >/dev/null 2>&1; then
@@ -89,8 +88,8 @@ else
     name=$(basename "$TARGET")
     echo "Direct binary analysis: $name"
 
-    # Ghidra decompile (with rizin fallback inside)
-    bash "$WS/scripts/ghidra-decompile.sh" "$TARGET" "$OUTDIR/${name}_decompiled.txt" || true
+    # Ghidra decompile (no automatic fallback)
+    bash "$WS/scripts/ghidra-decompile.sh" "$TARGET" "$OUTDIR/${name}_decompiled.txt"
 
     if command -v rizin >/dev/null 2>&1; then
         echo "  Exports:"; rizin -q -c "iE" "$TARGET" 2>/dev/null | head -10 || true

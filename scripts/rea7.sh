@@ -192,11 +192,11 @@ case "$cmd" in
         echo "✅ Analysis complete. Output: $OUTDIR"
         ;;
     decompile)
-        # Decompile native binary — auto-selects best available with fallback
+        # Decompile native binary — selects best available decompiler (no automatic fallback)
         TARGET="${1:-}"
         if [[ -z "$TARGET" ]]; then
             echo "Usage: bash rea7.sh decompile <binary>"
-            echo "       (auto-selects best available decompiler with fallback)"
+            echo "       (selects best available decompiler; no automatic fallback)"
             exit 1
         fi
 
@@ -236,7 +236,8 @@ case "$cmd" in
             rizin)
                 command -v rizin >/dev/null 2>&1 && rizin -q -i "$TARGET" > "$OUTPUT" 2>&1 || echo "rizin not available" ;;
             *)
-                bash "$ROOT/ghidra-decompile.sh" "$TARGET" "$OUTPUT" 2>/dev/null || true
+                echo "No supported decompiler for this file type." >&2
+                exit 1
                 ;;
         esac
         ;;
@@ -280,9 +281,11 @@ for c in raw.get('calls',[]):
         fi
         ;;
     fission-available)
-        export FISSION_HOME="$SCRATCH_ALT/fission-android/fission-aarch64-linux-android"
-        export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
-        "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" info /system/lib64/libc.so 2>/dev/null && echo "Fission installed" || echo "Fission not installed"
+        if [[ -x "$SCRATCH_ALT/fission-android/fission-aarch64-linux-android/bin/fission_cli" ]]; then
+            echo "Fission installed"
+        else
+            echo "Fission not installed"
+        fi
         ;;
     fission-info)
         export FISSION_HOME="$SCRATCH_ALT/fission-android/fission-aarch64-linux-android"
@@ -448,7 +451,7 @@ for c in raw.get('calls',[]):
         echo ""
         echo "Commands:"
         echo "  analyze <apk|binary> [outdir]  Full multi-engine analysis (auto-selects best tool)"
-        echo "  decompile <binary>             Decompile native binary (auto-selects + fallback)"
+        echo "  decompile <binary>             Decompile native binary (auto-selects best available)"
         echo "  decompile-native <bin> [out]   Native decompilation (auto-selects best decompiler)"
         echo "  identify <apk>                 Quick APK identification"
         echo "  auto <file> [--json]           Auto-identify + run best tool (no prompts)"

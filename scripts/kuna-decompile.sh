@@ -59,7 +59,7 @@ OUTPUT="${OUTPUT:-${BASENAME}_kuna_decompiled.txt}"
 
 echo "=== Kuna decompilation: $BASENAME ==="
 LD_PRELOAD= LD_PRELOAD= LD_LIBRARY_PATH="$GIBC" "$GIBC/ld-linux-aarch64.so.1" "$KUNA_BIN" decompile-all "$BINARY" > "$OUTPUT" 2>&1 || {
-    echo "Kuna decompilation failed, falling back to rizin..." >&2
-    rizin -q -c "aaa; pdc" "$BINARY" > "$OUTPUT" 2>&1
+    echo "Kuna decompilation failed." >&2
+    exit 1
 }
 echo "Output: $OUTPUT"

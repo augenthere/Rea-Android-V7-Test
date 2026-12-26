@@ -63,18 +63,27 @@ STORE="/data/local/tmp/androidharness-scratch/zword-store"
 rm -rf "$STORE" && mkdir -p "$STORE" && chmod 700 "$STORE"
 
 # Sweep prepare
-LD_PRELOAD="/data/local/tmp/androidharness-scratch/linkat_shim.so" LD_LIBRARY_PATH="$GIBC" "$GIBC/ld-linux-aarch64.so.1" "$ZWORD_BIN" sweep-prepare "$BINARY" --store "$STORE" >/dev/null 2>&1
+if ! LD_PRELOAD="/data/local/tmp/androidharness-scratch/linkat_shim.so" LD_LIBRARY_PATH="$GIBC" "$GIBC/ld-linux-aarch64.so.1" "$ZWORD_BIN" sweep-prepare "$BINARY" --store "$STORE" >/dev/null 2>&1; then
+    echo "Zword decompilation failed." >&2
+    exit 1
+fi
 
 # Get sweep ID
-SWEEP=$(LD_PRELOAD="/data/local/tmp/androidharness-scratch/linkat_shim.so" LD_LIBRARY_PATH="$GIBC" "$GIBC/ld-linux-aarch64.so.1" "$ZWORD_BIN" sweep-prepare "$BINARY" --store "$STORE" 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("sweep_id",""))')
+SWEEP=$(LD_PRELOAD="/data/local/tmp/androidharness-scratch/linkat_shim.so" LD_LIBRARY_PATH="$GIBC" "$GIBC/ld-linux-aarch64.so.1" "$ZWORD_BIN" sweep-prepare "$BINARY" --store "$STORE" 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("sweep_id",""))' 2>/dev/null) || {
+    echo "Zword decompilation failed." >&2
+    exit 1
+}
 
 # Sweep run (all candidates)
-LD_PRELOAD="/data/local/tmp/androidharness-scratch/linkat_shim.so" LD_LIBRARY_PATH="$GIBC" "$GIBC/ld-linux-aarch64.so.1" "$ZWORD_BIN" sweep-run "$BINARY" "$SWEEP" --store "$STORE" --all >/dev/null 2>&1
+LD_PRELOAD="/data/local/tmp/androidharness-scratch/linkat_shim.so" LD_LIBRARY_PATH="$GIBC" "$GIBC/ld-linux-aarch64.so.1" "$ZWORD_BIN" sweep-run "$BINARY" "$SWEEP" --store "$STORE" --all >/dev/null 2>&1 || {
+    echo "Zword decompilation failed." >&2
+    exit 1
+}
 
 # Sweep export to output file
 rm -f "$OUTPUT"
-LD_PRELOAD="/data/local/tmp/androidharness-scratch/linkat_shim.so" LD_LIBRARY_PATH="$GIBC" "$GIBC/ld-linux-aarch64.so.1" "$ZWORD_BIN" sweep-export "$BINARY" --store "$STORE" --output "$OUTPUT" >/dev/null 2>&1 || {
-    echo "Zword decompilation failed, falling back to rizin..." >&2
-    rizin -q -c "aaa; pdc" "$BINARY" > "$OUTPUT" 2>&1
-}
+if ! LD_PRELOAD="/data/local/tmp/androidharness-scratch/linkat_shim.so" LD_LIBRARY_PATH="$GIBC" "$GIBC/ld-linux-aarch64.so.1" "$ZWORD_BIN" sweep-export "$BINARY" --store "$STORE" --output "$OUTPUT" >/dev/null 2>&1; then
+    echo "Zword decompilation failed." >&2
+    exit 1
+fi
 echo "Output: $OUTPUT"

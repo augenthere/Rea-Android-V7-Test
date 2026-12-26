@@ -76,8 +76,8 @@ if file "$TARGET" 2>/dev/null | grep -qi "zip\|apk\|archive"; then
         echo ""
         echo "--- Analyzing: $name ---"
         
-        # Ghidra decompile (with rizin fallback inside)
-        bash "$WS/scripts/ghidra-decompile.sh" "$so" "$OUTDIR/${name}_decompiled.txt" 2>/dev/null || echo "  Ghidra failed"
+        # Ghidra decompile (no automatic fallback)
+        bash "$WS/scripts/ghidra-decompile.sh" "$so" "$OUTDIR/${name}_decompiled.txt"
         
         # rizin analysis
         if command -v rizin >/dev/null 2>&1; then
@@ -93,7 +93,7 @@ else
     # Direct binary
     name=$(basename "$TARGET")
     echo "Direct binary analysis: $name"
-    bash "$WS/scripts/ghidra-decompile.sh" "$TARGET" "$OUTDIR/${name}_decompiled.txt" 2>/dev/null || echo "  Ghidra failed"
+    bash "$WS/scripts/ghidra-decompile.sh" "$TARGET" "$OUTDIR/${name}_decompiled.txt"
     if command -v rizin >/dev/null 2>&1; then
         echo "  Exports:"; rizin -q -c "iE" "$TARGET" 2>/dev/null | head -10 || true
         echo "  Imports:"; rizin -q -c "ii" "$TARGET" 2>/dev/null | head -15 || true

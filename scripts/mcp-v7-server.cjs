@@ -71,27 +71,91 @@ const TOOLS = [
   { name: 'example_plugin', description: 'Example plugin (function categorization)', script: 'example-plugin.py', dir: V7_TOOLS, params: ['decompiledTxt'] },
 ];
 
+function interpreterFor(script) {
+  if (script.endsWith('.py')) return 'python3';
+  if (script.endsWith('.sh')) return 'bash';
+  if (script.endsWith('.js') || script.endsWith('.cjs') || script.endsWith('.mjs')) return 'node';
+  return null;
+}
+
 function runTool(name, args) {
   const tool = TOOLS.find(t => t.name === name);
   if (!tool) return { error: 'Unknown tool' };
   const scriptPath = path.join(tool.dir, tool.script);
-  const r = spawnSync(scriptPath, args, { encoding: 'utf8', timeout: 300000, maxBuffer: 10*1024*1024 });
-  return { content: [{ type: 'text', text: (r.stdout || '') + (r.stderr ? '\nSTDERR:\n' + r.stderr : '') }], isError: r.status !== 0 };
+  const interpreter = interpreterFor(tool.script);
+  const command = interpreter ? interpreter : scriptPath;
+  const commandArgs = interpreter ? [scriptPath, ...args] : args;
+  const r = spawnSync(command, commandArgs, { encoding: 'utf8', timeout: 300000, maxBuffer: 10*1024*1024 });
+  const output = (r.stdout || '') + (r.stderr ? '\nSTDERR:\n' + r.stderr : '') + (r.error ? '\nERROR:\n' + r.error.message : '');
+  return { content: [{ type: 'text', text: output }], isError: r.status !== 0 || Boolean(r.error) };
 }
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: false });
 
 function send(msg) { process.stdout.write(JSON.stringify(msg) + '\n'); }
 
+function buildInputSchema(tool) {
+  const properties = {};
+  const required = [];
+  for (const param of tool.params || []) {
+    const optional = param.endsWith('?');
+    const name = param.replace(/\?$/, '').replace(/\.\.\.$/, '');
+    if (!name || name === '...') continue;
+    properties[name] = { type: 'string', description: `Argument: ${name}` };
+    if (!optional) required.push(name);
+  }
+  const schema = { type: 'object', properties };
+  if (required.length) schema.required = required;
+  return schema;
+}
+
+function mcpTools() {
+  return TOOLS.map((tool) => ({
+    name: tool.name,
+    description: tool.description,
+    inputSchema: buildInputSchema(tool),
+  }));
+}
+
+function toolArguments(tool, args) {
+  const values = [];
+  for (const param of tool.params || []) {
+    const optional = param.endsWith('?');
+    const name = param.replace(/\?$/, '').replace(/\.\.\.$/, '');
+    if (!name || name === '...') continue;
+    if (Object.prototype.hasOwnProperty.call(args || {}, name)) {
+      values.push(String(args[name]));
+    } else if (!optional) {
+      return { error: `Missing required argument: ${name}` };
+    }
+  }
+  return { values };
+}
+
 rl.on('line', (line) => {
   if (!line.trim()) return;
   let msg;
   try { msg = JSON.parse(line); } catch (e) { return; }
-  const { id, method } = msg;
+  const { id, method, params } = msg;
   if (method === 'initialize') {
     send({ jsonrpc: '2.0', id, result: { protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'rea-mcp', version: '7.0.0' } } });
   } else if (method === 'tools/list') {
-    send({ jsonrpc: '2.0', id, result: { tools: [] } });
+    send({ jsonrpc: '2.0', id, result: { tools: mcpTools() } });
+  } else if (method === 'tools/call') {
+    const tool = TOOLS.find((item) => item.name === params?.name);
+    if (!tool) {
+      send({ jsonrpc: '2.0', id, error: { code: -32602, message: `Unknown tool: ${params?.name}` } });
+      return;
+    }
+    const converted = toolArguments(tool, params?.arguments || {});
+    if (converted.error) {
+      send({ jsonrpc: '2.0', id, error: { code: -32602, message: converted.error } });
+      return;
+    }
+    const result = runTool(tool.name, converted.values);
+    send({ jsonrpc: '2.0', id, result: { content: result.content, isError: result.isError } });
+  } else if (method === 'notifications/initialized') {
+    // No response is required for notifications.
   } else {
     send({ jsonrpc: '2.0', id, error: { code: -32601, message: 'Method not found' } });
   }

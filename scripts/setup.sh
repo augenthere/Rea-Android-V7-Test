@@ -98,6 +98,15 @@ if want_package android-tools || want_package all; then
     cp -a "$ROOT/.harness/bin/aapt2" "$SCRATCH/.harness/bin/aapt2" 2>/dev/null || true
     chmod +x "$SCRATCH/.harness/bin/aapt2" 2>/dev/null || true
     chmod +x "$SCRATCH/.harness/bin/rizin" 2>/dev/null || true
+
+    # The Termux jadx wrapper points at a jar that is not present. Replace it
+    # with a small wrapper around the bundled jadx jar.
+    cat > "$SCRATCH/.harness/bin/jadx" <<'JADXEOF'
+#!/bin/sh
+JAVA_HOME="${JAVA_HOME:-/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/.harness/lib/jvm/java-17-openjdk}"
+exec "$JAVA_HOME/bin/java" -jar /data/local/tmp/androidharness/com.androidharness.app/linux/share/java/jadx-1.5.6-all.jar "$@"
+JADXEOF
+    chmod +x "$SCRATCH/.harness/bin/jadx" 2>/dev/null || true
 fi
 
 # ... [rest of setup unchanged] ...
@@ -119,6 +128,27 @@ args = [ "mcp" ]
 startup_timeout_sec = 30
 tool_timeout_sec = 450
 CFGEOF
+
+# Generate the runtime environment used by every REA command. The shell library
+# must stay first so Termux binaries can resolve libandroid-support, while rizin
+# and the scratch toolchain remain on PATH.
+cat > "$SCRATCH/rea-env.sh" <<ENVEOF
+export PATH="$SCRATCH/.harness/bin:$SCRATCH/.harness/lib/jvm/java-17-openjdk/bin:$SCRATCH/.harness/lib/jvm/java-21-openjdk/bin:/data/local/tmp/androidharness/com.androidharness.app/linux/bin:\$PATH"
+export LD_LIBRARY_PATH="/data/local/tmp/androidharness/com.androidharness.app/linux/lib:$SCRATCH/.harness/lib:$SCRATCH/ghidra/ghidra_11.0_DEV/Ghidra/Features/Decompiler/os/linux_arm_64:/data/user/0/com.androidharness.app/files/linux/lib:$SYS_LIB"
+export JAVA_HOME="$SCRATCH/.harness/lib/jvm/java-17-openjdk"
+export REA_JAVA_HOME="\$JAVA_HOME"
+export REA_JAVA_17_HOME="$SCRATCH/.harness/lib/jvm/java-17-openjdk"
+export REA_APKTOOL_COMMAND="java -jar $SCRATCH/.harness/apktool.jar"
+export REA_APKTOOL_JAR="$SCRATCH/.harness/apktool.jar"
+export REA_JADX_HOME="$SCRATCH/.harness/jadx"
+export GHIDRA_HOME="$SCRATCH/ghidra/ghidra_11.0_DEV"
+export GHIDRA_TMPDIR="$SCRATCH/ghidra/tmp"
+export GHIDRA_USER_HOME="$SCRATCH/ghidra/home"
+export FONTCONFIG_FILE="$SCRATCH/ghidra/fontconfig/fonts.conf"
+export HOME="$SCRATCH/home"
+export TMPDIR="$SCRATCH/tmp"
+ENVEOF
+chmod +x "$SCRATCH/rea-env.sh"
 
 # Doctor
 echo ""
