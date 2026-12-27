@@ -14,6 +14,7 @@ PACKAGE_FILES = {
         "rea-android-ultimate/rea-repo/scripts",
         "rea-android-ultimate/rea-repo/extras",
         "rea-android-ultimate/rea-repo/package.json",
+        "rea-android-ultimate/rea-repo/dist",
         "rea-android-ultimate/workbench",
     ],
     "rea-v7-android-tools": [
