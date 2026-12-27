@@ -9,6 +9,7 @@
     "rea-android-ultimate/rish, rea-android-ultimate/rish_shizuku.dex (Shizuku integration)",
     "scripts/ (23 standalone tools)",
     "rea-android-ultimate/rea-repo/src/ (TypeScript source)",
+    "rea-android-ultimate/rea-repo/.agents/skills/reverse-engineer-anything/SKILL.md (authored skill source)",
     "rea-android-ultimate/rea-repo/scripts/ (CLI entry points)",
     "rea-android-ultimate/rea-repo/extras/ (43 extra scripts)",
     "rea-android-ultimate/rea-repo/dist/ (pre-built CLI runtime)",
