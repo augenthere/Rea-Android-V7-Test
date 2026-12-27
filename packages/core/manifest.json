@@ -6,6 +6,7 @@
   "required": true,
   "contents": [
     "README.md, CREDITS.txt, setup-v7.sh",
+    "rea-android-ultimate/rish, rea-android-ultimate/rish_shizuku.dex (Shizuku integration)",
     "scripts/ (23 standalone tools)",
     "rea-android-ultimate/rea-repo/src/ (TypeScript source)",
     "rea-android-ultimate/rea-repo/scripts/ (CLI entry points)",
