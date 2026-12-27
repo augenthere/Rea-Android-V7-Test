@@ -30,7 +30,7 @@ REA Android V7 is a modular, offline-first reverse engineering toolkit for Andro
 ## ⚡ Quick Start
 
 ```bash
-## 1. Download core (21 MB)
+## 1. Download core (~13 MB)
 wget https://github.com/augenthere/Rea-Android/releases/download/v7.0.0/rea-v7-core.zip
 unzip rea-v7-core.zip
 cd REA-V7
@@ -45,10 +45,16 @@ sh setup-v7.sh android-tools ghidra
 # Everything:
 sh setup-v7.sh all
 
-# 3. Source environment
+# 3. Build the REA CLI runtime (required for rea.mjs)
+cd rea-android-ultimate/rea-repo
+npm ci --no-bin-links
+npm run build:cached
+cd ../..
+
+# 4. Source environment
 source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh
 
-# 4. Verify
+# 5. Verify
 node rea-android-ultimate/rea-repo/scripts/rea.mjs doctor --format json
 ```
 
@@ -58,7 +64,7 @@ node rea-android-ultimate/rea-repo/scripts/rea.mjs doctor --format json
 
 | Package | Size | Provides | Required For |
 |---------|------|----------|--------------|
-| **core** | 21 MB | REA CLI, scripts, 110 tools, pre-built dist | Everything (base) |
+| **core** | 13 MB | REA CLI, scripts, 110 tools, pre-built dist | Everything (base) |
 | **android-tools** | ~400 MB | rizin, apktool, jadx, aapt2, JDK 21 | APK analysis, decompilation, scanning |
 | **ghidra** | ~384 MB | Ghidra 11.0 DEV + JDK 17 | Native decompilation, C pseudo-code |
 | **fission** | ~102 MB | Fission binary analysis | Firmware, ELF analysis |
@@ -494,7 +500,7 @@ The Rea-Android-V7.zip archive (approximately 800 MB compressed, ~2.5 GB extract
 
 ```bash
 unzip Rea-Android-V7.zip
-cd rea-android-ultimate
+cd REA-V7
 ```
 
 > **Prerequisite:** Python 3 (`python3` command) must be available in PATH. Most Android Termux-derived environments include it by default.
@@ -514,8 +520,10 @@ The archive contains:
 ## Step 2: Run Setup (Offline, ~5 Minutes)
 
 ```bash
-sh setup.sh
+sh setup-v7.sh core
 ```
+
+Use `sh setup-v7.sh android-tools ghidra` for full native analysis, or `sh setup-v7.sh all` for everything.
 
 Setup performs the following steps automatically:
 
@@ -579,14 +587,25 @@ This sets:
 - `FONTCONFIG_FILE` — Font configuration for Ghidra
 - `HOME`, `TMPDIR` — Writable directories
 
-## Step 4: Verify
+## Step 4: Build the REA CLI Runtime
+
+The core archive includes pre-built runtime files, but the REA CLI still needs its Node dependencies installed from the bundled lockfile:
 
 ```bash
 cd rea-android-ultimate/rea-repo
-node scripts/rea.mjs doctor --format json
+npm ci --no-bin-links
+npm run build:cached
+cd ../..
 ```
 
-Expected output: `healthy: True` with all checks passing.
+## Step 5: Verify
+
+```bash
+source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh
+node rea-android-ultimate/rea-repo/scripts/rea.mjs doctor --format json
+```
+
+Expected output: `healthy: true` with all checks passing.
 
 ---
 
@@ -909,7 +928,7 @@ The `scripts/` directory contains 23 standalone tools. Each is self-contained an
 
 ## 8.1 setup.sh — One-Shot Offline Setup
 
-**Usage:** `sh setup.sh` (root) or `sh scripts/setup.sh` (full)
+**Usage:** `sh setup-v7.sh` (root) or `sh scripts/setup.sh` (full)
 
 **Purpose:** Copies bundled toolchain to scratch (noexec-safe), installs Ghidra, configures environment, runs doctor, registers clients.
 
@@ -1839,12 +1858,12 @@ storage/emulated/0/Rea V7/rea-android-ultimate/.harness/lib/jvm/java-17-openjdk/
 
 **Root Cause:** Android shared storage (`/storage/emulated/0/`) is mounted with `noexec` and/or `nosuid` options. The kernel refuses to execute any binary from this mount, regardless of file permissions. `chmod +x` does not help because the mount option blocks execution at the kernel level.
 
-**Fix:** Run `sh setup.sh` first. Setup copies the toolchain (including Java) from shared storage to scratch at `/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/`. Scratch storage is exec-capable, so binaries run from there.
+**Fix:** Run `sh setup-v7.sh` first. Setup copies the toolchain (including Java) from shared storage to scratch at `/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/`. Scratch storage is exec-capable, so binaries run from there.
 
 **Workflow:**
 ```bash
 # 1. Run setup first (copies tools to exec-capable scratch)
-sh setup.sh
+sh setup-v7.sh
 
 # 2. Source the environment from scratch
 source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh
@@ -2111,7 +2130,7 @@ A healthy result shows `healthy: true` with all checks passing. If any check fai
 
 | Issue | Symptom | Fix |
 |-------|---------|-----|
-| Java permission denied | `Permission denied` running java | Run `sh setup.sh` first, source `rea-env.sh` |
+| Java permission denied | `Permission denied` running java | Run `sh setup-v7.sh` first, source `rea-env.sh` |
 | Ghidra decompile fails | `Cannot run program ... decompile` | Falls back to rizin automatically |
 | Ghidra bad interpreter | `bad interpreter: Permission denied` | Patch `launch.sh` shebang |
 | Ghidra JDK prompt | `Unable to prompt user for JDK path` | Set `JAVA_HOME` to JDK 17 |
@@ -2741,7 +2760,7 @@ REA is not affiliated with or endorsed by the NSA, Google, or any device manufac
 
 ```bash
 # Setup
-sh setup.sh
+sh setup-v7.sh
 source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh
 
 # Verify
@@ -2916,7 +2935,7 @@ cd "<extract-path>/rea-android-ultimate"
 ls -la setup.sh
 
 # Run it
-sh setup.sh
+sh setup-v7.sh
 ```
 
 ---
@@ -3442,7 +3461,7 @@ bash scripts/rea7.sh ghidra libfoo.so ./output.txt
 
 ## Scenario B: Setup Completes but Java Commands Fail
 
-**Symptom:** `sh setup.sh` completes successfully, but `java -version` still says "Permission denied".
+**Symptom:** `sh setup-v7.sh` completes successfully, but `java -version` still says "Permission denied".
 
 **Diagnosis:** You didn't source `rea-env.sh` after setup. `setup.sh` copies Java to scratch but doesn't automatically modify your shell's PATH.
 
@@ -3508,7 +3527,7 @@ rizin -q -c "afl" libfoo.so | wc -l
 
 ## Scenario E: Setup.sh Hangs at Ghidra Extraction
 
-**Symptom:** `sh setup.sh` appears stuck at "[2/7] Extracting Ghidra ARM64".
+**Symptom:** `sh setup-v7.sh` appears stuck at "[2/7] Extracting Ghidra ARM64".
 
 **Diagnosis:** The `ghidra-arm64.tar.gz` file is 402 MB. On slow storage (shared storage /sdcard), extraction can take 2+ minutes.
 
@@ -3893,7 +3912,7 @@ nth      paddr      vaddr bind   type size lib name
 ```
 Start: java -version fails
     │
-    ├─ Did you run setup.sh? ── No ──→ Run sh setup.sh
+    ├─ Did you run setup.sh? ── No ──→ Run sh setup-v7.sh
     │                                │
     │                                Yes ──→
     │                                 ├─ Did you source rea-env.sh? ── No ──→ Source it
@@ -3989,14 +4008,14 @@ source /data/local/tmp/.../rea_port/rea-env.sh
 bash scripts/ghidra-decompile.sh libfoo.so output.txt  # Falls back to rizin
 
 # Setup broken?
-sh setup.sh  # Re-runs everything
+sh setup-v7.sh  # Re-runs everything
 
 # Storage full?
 bash scripts/rea-clean.sh --all --yes
 
 # Everything broken?
 cd "<extract-path>"
-sh setup.sh
+sh setup-v7.sh
 source rea-env.sh
 node rea-android-ultimate/rea-repo/scripts/rea.mjs doctor
 ```
