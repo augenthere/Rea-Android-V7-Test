@@ -82,11 +82,11 @@ if want_package ghidra || want_package all; then
 fi
 JAVA_HOME_17="$SCRATCH/.harness/lib/jvm/java-17-openjdk"
 
-# 3. rish (Shizuku) lives in scratch
-if want_package android-tools || want_package all; then
+# 3. rish (Shizuku) lives in scratch; it is part of core and Android tools
+if want_package core || want_package android-tools || want_package all; then
     if [ ! -f "$SCRATCH/rish" ]; then
-        cp "$ROOT/rish" "$SCRATCH/rish" 2>/dev/null || true
-        cp "$ROOT/rish_shizuku.dex" "$SCRATCH/rish_shizuku.dex" 2>/dev/null || true
+        cp "$WS/rea-android-ultimate/rish" "$SCRATCH/rish" 2>/dev/null || true
+        cp "$WS/rea-android-ultimate/rish_shizuku.dex" "$SCRATCH/rish_shizuku.dex" 2>/dev/null || true
         chmod +x "$SCRATCH/rish" 2>/dev/null || true
     fi
     

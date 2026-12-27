@@ -156,7 +156,7 @@ if [[ $JSON_MODE -eq 0 ]]; then echo ""; echo "Shizuku:"; fi
 IS_ANDROID=0
 if [ -f /system/bin/getprop ]; then IS_ANDROID=1; fi
 if [ "$IS_ANDROID" -eq 1 ]; then
-    check "Shizuku connected" "test -f /data/local/tmp/androidharness/rish"
+    check "Shizuku connected" "test -f \"$SCRATCH/rish\""
 else
     if [[ $JSON_MODE -eq 0 ]]; then echo "  SKIP  Shizuku not on Android"; fi
     SKIP=$((SKIP+1))
