@@ -47,7 +47,7 @@ sh setup-v7.sh all
 
 # 3. Build the REA CLI runtime (required for rea.mjs)
 cd rea-android-ultimate/rea-repo
-npm ci --no-bin-links
+npm ci --no-bin-links --ignore-scripts
 npm run build:cached
 cd ../..
 
@@ -97,7 +97,7 @@ node rea-android-ultimate/rea-repo/scripts/rea.mjs doctor --format json
 ```bash
 sh setup-v7.sh core
 cd rea-android-ultimate/rea-repo
-npm ci --no-bin-links && npm run build:cached
+npm ci --no-bin-links --ignore-scripts && npm run build:cached
 source /data/local/tmp/.../rea_port/rea-env.sh
 node scripts/rea.mjs doctor
 ```
@@ -593,7 +593,7 @@ The core archive includes pre-built runtime files, but the REA CLI still needs i
 
 ```bash
 cd rea-android-ultimate/rea-repo
-npm ci --no-bin-links
+npm ci --no-bin-links --ignore-scripts
 npm run build:cached
 cd ../..
 ```
