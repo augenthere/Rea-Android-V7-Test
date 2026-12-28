@@ -3,10 +3,10 @@
 # Usage: sh setup.sh [core|android-tools|ghidra|fission|kuna|zword|all]
 # Defaults to "core" if no arguments provided.
 # (Use sh, not bash, because /bin/bash may not exist on Android.)
-set -euo pipefail
+set -eu
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-WS="$ROOT/.."
+WS="$(cd "$ROOT/.." && pwd)"
 REPO="$WS/rea-android-ultimate/rea-repo"
 GHIDRA_TARBALL="$WS/ghidra/ghidra-arm64.tar.gz"
 FONTCONFIG_SRC="$WS/ghidra/fontconfig/fonts.conf"
@@ -52,8 +52,17 @@ if [ -f "$WS/tools/libc++/libc++_shared.so" ] && [ ! -f "$SCRATCH/.harness/lib/l
   cp -a "$WS/tools/libc++/libc++_shared.so" "$SCRATCH/.harness/lib/libc++_shared.so"
 fi
 
-# JDK 21 (required by REA core)
-JAVA21_SRC="$WS/tools/jdk/java-21-openjdk"
+# JDK 21 (required by REA core). Prefer the JDK already copied with the
+# toolchain; fall back to the nested tools/jdk layout used by source trees.
+JAVA21_SRC="$SCRATCH/.harness/lib/jvm/java-21-openjdk"
+if [ ! -d "$JAVA21_SRC" ]; then
+    for candidate in "$WS/tools/jdk/java-21-openjdk/java-21-openjdk" "$WS/tools/jdk/java-21-openjdk"; do
+        if [ -d "$candidate" ]; then
+            JAVA21_SRC="$candidate"
+            break
+        fi
+    done
+fi
 if [ -d "$JAVA21_SRC" ]; then
     if [ ! -d "$SCRATCH/.harness/lib/jvm/java-21-openjdk" ]; then
         echo "  Copying JDK 21 to scratch..."
@@ -62,13 +71,21 @@ if [ -d "$JAVA21_SRC" ]; then
     chmod +x "$SCRATCH/.harness/lib/jvm/java-21-openjdk/bin"/* 2>/dev/null || true
     find "$SCRATCH/.harness/lib/jvm/java-21-openjdk/bin" -type f -exec chmod +x {} \; 2>/dev/null || true
 else
-    echo "  WARNING: JDK 21 not found at $JAVA21_SRC."
-    echo "    Fix: Download rea-v7-android-tools.zip and extract to $WS/tools/"
+    echo "  WARNING: JDK 21 not found."
+    echo "    Fix: Run setup from a complete V7 archive or extract android-tools into $WS."
 fi
 
 # JDK 17 (required by Ghidra 11.0)
 if want_package ghidra || want_package all; then
-    JAVA17_SRC="$WS/tools/jdk/java-17-openjdk"
+    JAVA17_SRC="$SCRATCH/.harness/lib/jvm/java-17-openjdk"
+    if [ ! -d "$JAVA17_SRC" ]; then
+        for candidate in "$WS/tools/jdk/java-17-openjdk/java-17-openjdk" "$WS/tools/jdk/java-17-openjdk"; do
+            if [ -d "$candidate" ]; then
+                JAVA17_SRC="$candidate"
+                break
+            fi
+        done
+    fi
     if [ -d "$JAVA17_SRC" ]; then
         if [ ! -d "$SCRATCH/.harness/lib/jvm/java-17-openjdk" ]; then
             echo "  Copying JDK 17 to scratch..."
@@ -76,8 +93,8 @@ if want_package ghidra || want_package all; then
         fi
         chmod +x "$SCRATCH/.harness/lib/jvm/java-17-openjdk/bin"/* 2>/dev/null || true
     else
-        echo "  WARNING: JDK 17 not found at $JAVA17_SRC."
-        echo "    Fix: Download rea-v7-ghidra.zip and extract to $WS/tools/"
+        echo "  WARNING: JDK 17 not found."
+        echo "    Fix: Run setup from a complete V7 archive or extract the ghidra package into $WS."
     fi
 fi
 JAVA_HOME_17="$SCRATCH/.harness/lib/jvm/java-17-openjdk"
@@ -113,6 +130,8 @@ fi
 
 # 7. REA skill + client registration
 echo "[7/7] Installing REA skill..."
+export HOME="$SCRATCH/home"
+export TMPDIR="$SCRATCH/tmp"
 cd "$REPO"
 sh -c 'node scripts/generate-skill-metadata.mjs' 2>/dev/null || true
 node scripts/rea.mjs setup --yes 2>&1 | tail -2 || true
@@ -157,7 +176,16 @@ node scripts/rea.mjs doctor --format json 2>/dev/null > /tmp/rea-doctor.json || 
 
 echo ""
 echo "=== Results ==="
-python3 /tmp/doctor_parser.py 2>/dev/null || echo "  (doctor output not parseable)"
+python3 - /tmp/rea-doctor.json <<'PYEOF' 2>/dev/null || echo "  (doctor output not parseable)"
+import json, sys
+try:
+    with open(sys.argv[1]) as f:
+        d = json.load(f)
+    print("  healthy:", d.get("healthy"))
+    print("  environment_healthy:", d.get("environment_healthy"))
+except Exception:
+    print("  (doctor output not parseable)")
+PYEOF
 
 # Ghidra verification
 if [ -d "$SCRATCH/ghidra/ghidra_11.0_DEV" ]; then

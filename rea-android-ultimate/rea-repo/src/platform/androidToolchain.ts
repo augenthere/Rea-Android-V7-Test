@@ -25,6 +25,7 @@ const APKTOOL_JAR_CANDIDATES = [
   process.env.REA_APKTOOL_JAR,
   "/storage/emulated/0/Android/data/com.androidharness.app/files/workspace/.harness/apktool.jar",
   "/data/local/tmp/androidharness/com.androidharness.app/files/workspace/.harness/apktool.jar",
+  "/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/.harness/apktool.jar",
   "/data/user/0/com.androidharness.app/files/.harness/apktool.jar",
 ];
 
@@ -35,6 +36,7 @@ const JVM_ROOT_CANDIDATES = [
   "/storage/emulated/0/Rea Android Ultimate - Archive/.harness/jadx",
   "/storage/emulated/0/Android/data/com.androidharness.app/files/workspace/.harness/jadx",
   "/data/local/tmp/androidharness/com.androidharness.app/files/workspace/.harness/jadx",
+  "/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/.harness/jadx",
   "/data/user/0/com.androidharness.app/files/.harness/jadx",
 ];
 
@@ -125,6 +127,7 @@ export const findRizin = (): string | undefined => {
     .find(isExecutable);
   if (fromPath !== undefined) return fromPath;
   const candidates = [
+    "/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/.harness/bin/rizin",
     "/data/local/tmp/androidharness/com.androidharness.app/linux/bin/rizin",
     "/data/user/0/com.androidharness.app/files/linux/bin/rizin",
   ];

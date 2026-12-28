@@ -155,10 +155,10 @@ bash scripts/rea7.sh auto app.apk
 bash scripts/rea7.sh fission-choose libfoo.so
 ```
 
-### Fallback behavior
+### Tool selection behavior
 
-- Ghidra falls back to rizin when its native decompiler cannot run.
-- Kuna and Zword fall back to rizin if their binary is unavailable.
+- Ghidra does not automatically fall back to rizin if its native decompiler cannot run.
+- Kuna and Zword do not automatically fall back to rizin if their binary is unavailable.
 - Fission is optional and only runs when installed.
 
 ---
@@ -648,7 +648,7 @@ node rea-android-ultimate/workbench/server.js
 # Step 1: Source the environment
 source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh
 
-# Step 2: Ghidra decompilation with rizin fallback
+# Step 2: Ghidra decompilation (no automatic rizin fallback)
 bash scripts/ghidra-decompile.sh libfoo.so ./output.txt
 
 # Step 3: Native analysis pipeline
@@ -663,7 +663,7 @@ python3 scripts/vuln-scan.py ./output/libfoo_decompiled.txt
 
 ### What You Get from Native Analysis
 
-- Function decompilation to C pseudocode (via Ghidra, with rizin fallback)
+- Function decompilation to C pseudocode (via Ghidra; no automatic rizin fallback)
 - Export/import tables
 - Call graph
 - Crypto key extraction
@@ -752,7 +752,7 @@ This runs the full pipeline: REA identification, native analysis (Ghidra + rizin
 ```
 === Native Analysis: libzip.so ===
 Direct binary analysis: libzip.so
-  Ghidra headless decompiler (with rizin fallback)
+  Ghidra headless decompiler (no automatic rizin fallback)
   Binary : .../libzip.so
   Output : .../libzip.so_decompiled.txt
   Timeout: 300s
@@ -762,8 +762,8 @@ Direct binary analysis: libzip.so
      Reason: ERROR ... Cannot run program ... decompile: error=0
      Falling back to rizin...
 
-  [2/2] Running rizin decompilation (fallback)...
-  ✅ Rizin fallback complete: N functions → libzip.so_decompiled.txt (XXK)
+  [2/2] Running rizin decompilation...
+  ✅ Rizin decompilation complete: N functions → libzip.so_decompiled.txt (XXK)
 ```
 
 This is normal. Ghidra's native decompiler binary needs a specific system library (`libc++_shared.so` with certain symbols) that isn't present on this device. The script automatically falls back to **rizin**, which provides equivalent native decompilation capability.
@@ -824,7 +824,7 @@ REA Android V7 is fully functional for most analysis tasks, but one component ha
 - Ghidra can **load and analyze** native binaries ✅
 - Ghidra can **decompile to C pseudocode** ✅ (verified on ARM64 ELF, PE x64, and PE x86)
 - The `ghidra-decompile.sh` script uses the patched Ghidra with JNI posix_spawn bypass ✅
-- Rizin remains available as a fallback decompiler ✅
+- Rizin remains available as a separate decompiler ✅
 
 **Requirements:** The `-Xverify:none` JVM flag is required (set automatically by `ghidra-decompile.sh`) to skip bytecode verification of the patched `DecompileProcess.class`.
 
@@ -918,7 +918,7 @@ This runs automated triage with prioritized findings, combining:
 bash scripts/rea7.sh native-analyze libfoo.so ./native_output
 ```
 
-This runs Ghidra decompilation (with rizin fallback), plus rizin standalone analysis (exports, imports, functions).
+This runs Ghidra decompilation (no automatic rizin fallback), plus rizin standalone analysis (exports, imports, functions).
 
 ---
 
@@ -962,7 +962,7 @@ The `scripts/` directory contains 23 standalone tools. Each is self-contained an
 **Purpose:** Decompile native binaries to C pseudocode using Ghidra 11.0 DEV headless mode.
 
 **Features:**
-- Automatic fallback to rizin if Ghidra is unavailable
+- No automatic fallback to rizin if Ghidra is unavailable
 - Configurable timeout (default 300 seconds)
 - Functions-only mode for faster extraction
 - Detailed progress logging
@@ -986,7 +986,7 @@ bash scripts/ghidra-decompile.sh libfoo.so ./output.txt --functions-only
 
 **Features:**
 - Automatic APK detection and native library extraction
-- Ghidra decompilation with rizin fallback
+- Ghidra decompilation (no automatic rizin fallback)
 - Rizin standalone summary (exports, imports, functions)
 - Per-library analysis for multi-library APKs
 
@@ -1457,7 +1457,7 @@ rizin -q -c "iS" libfoo.so
 
 Rizin is used in:
 - `native-analysis.sh` — Native analysis pipeline
-- `ghidra-decompile.sh` — Fallback when Ghidra is unavailable
+- `ghidra-decompile.sh` — Ghidra decompiler; no automatic rizin fallback
 - `full-analysis.sh` — Multi-engine analysis (step 4)
 - `triage.py` — Automated triage
 
@@ -1703,7 +1703,7 @@ bash scripts/native-analysis.sh app.apk ./output
 ## Pipeline Stages
 
 1. **APK Detection** — If input is an APK, extract native .so libraries
-2. **Ghidra Decompilation** — Decompile each .so to C pseudocode (with rizin fallback)
+2. **Ghidra Decompilation** — Decompile each .so to C pseudocode (no automatic rizin fallback)
 3. **Rizin Analysis** — Export/import tables, function list, disassembly
 4. **Output Generation** — Combined decompiled output
 
@@ -1894,7 +1894,7 @@ java -version
 ⚠️  Ghidra decompilation failed.
      Reason: ERROR ... Cannot run program ... decompile: error=0
      Falling back to rizin...
-✅ Rizin fallback complete
+✅ Rizin decompilation complete
 ```
 
 Rizin provides equivalent native decompilation capability (disassembly, function analysis, pseudocode via `pd` command).
@@ -2149,7 +2149,7 @@ Start: Analysis fails
     ├─ Is it a Java error? ──→ Run setup.sh, source rea-env.sh
     │
     ├─ Is it Ghidra? ──→ Is it decompile binary?
-    │                   │   ├─ Yes ──→ Rizin fallback (automatic)
+    │                   │   ├─ Yes ──→ Rizin (manual, no automatic fallback)
     │                   │   └─ No ──→ Check Java version, fonts, paths
     │
     ├─ Is it JADX? ──→ Use rea inspect-android-package
@@ -3170,7 +3170,7 @@ bash scripts/rea7.sh analyze app.apk ./output
   Extracted 3 native libs
   Decompiled libfoo.so: 156 functions
   Decompiled libbar.so: 89 functions
-  Decompiled libbaz.so: 0 functions (Ghidra failed, rizin fallback)
+  Decompiled libbaz.so: 0 functions (Ghidra failed; no automatic rizin fallback)
 
 === [4/5] rizin Analysis ===
   libfoo.so: 156 functions, 23 imports
@@ -3217,7 +3217,7 @@ bash scripts/ghidra-decompile.sh libcrypto.so ./crypto_output.txt
 ```
 
 **If Ghidra works:** You get C pseudocode for each function.
-**If Ghidra fails:** Rizin fallback runs automatically.
+**If Ghidra fails:** no automatic rizin fallback; run rizin manually if needed.
 
 ### Step 2: Native Analysis Pipeline
 
@@ -3342,17 +3342,17 @@ Ghidra 11.0 DEV was chosen because:
 4. Industry-standard decompiler
 5. Native decompilation now works on Android via JNI posix_spawn bypass (see Section 6.7)
 
-## Why Rizin as Fallback?
+## Why Rizin Is Also Available
 
-Rizin was chosen as fallback because:
+Rizin is also available because:
 1. Native ARM64 build available
 2. No Java dependencies (unlike Ghidra)
 3. Lightweight and fast
 4. Good decompilation capability via `pd` command
 
-## Why Rizin as Fallback?
+## Why Rizin Is Also Available
 
-Rizin was chosen as fallback because:
+Rizin is also available because:
 1. Native ARM64 build available
 2. No Java dependencies (unlike Ghidra)
 3. Lightweight and fast
@@ -3442,7 +3442,7 @@ ENDOFPART5
 - ARM64 ELF decompilation: 591 functions from `libzip.so`
 - PE x64 decompilation: 832 functions from `nacre.exe`
 - PE x86 decompilation: 603+ functions from `libvlccore.dll`
-- ARM64 ELF via Rizin (native fallback): works perfectly
+- ARM64 ELF via Rizin (native alternative): works perfectly
 
 **What works:**
 - Ghidra C pseudocode decompilation via `analyzeHeadless` (JNI posix_spawn bypass)
@@ -3589,7 +3589,7 @@ df -h /data/local/tmp/
 | `bad interpreter` | Shebang points to non-existent path | Patch `launch.sh` shebang |
 | `Unable to prompt user for JDK path` | No TTY for Ghidra Java selection | Set `JAVA_HOME` to JDK 17 |
 | `no fontmanager` | Missing `libfreetype.so` | Add `/tmp` to `LD_LIBRARY_PATH` |
-| `Cannot run program decompile` | Ghidra decompiler binary missing libs | Rizin fallback (automatic) |
+| `Cannot run program decompile` | Ghidra decompiler binary missing libs | Rizin (manual, no automatic fallback) |
 | `command not found: jadx` | JADX is JAR, not executable | Use `rea inspect-android-package` |
 | `No space left on device` | < 5 GB free | Free storage space |
 | `User home directory does not exist` | Ghidra expects Termux home | Set `HOME` env var |
@@ -3742,7 +3742,7 @@ REA Android V7 is a comprehensive, offline-first reverse engineering toolkit for
 
 ## Known Limitations
 
-1. **Ghidra decompiler binary** — Requires specific `libc++_shared.so` not available on all devices. Rizin fallback is automatic.
+1. **Ghidra decompiler binary** — Requires specific `libc++_shared.so` not available on all devices. No automatic fallback to rizin.
 2. **Java on shared storage** — Java binaries don't execute from `/storage/emulated/0/` (FUSE `noexec`). Use `setup.sh` to copy to scratch.
 3. **Storage space** — ~2.5 GB required for full installation.
 4. **ARM64 only** — Currently supports ARM64-v8a Android devices only.
@@ -3836,11 +3836,11 @@ int zip_add(zip_t *za, const char *name, const void *data, zip_uint64_t size) {
 }
 ```
 
-## Example 4: Native Decompilation Output (Rizin Fallback)
+## Example 4: Native Decompilation Output (Rizin)
 
 ```
 ════════════════════════════════════════════════════════════════════════════
-  Rizin Native Decompilation (Ghidra fallback)
+  Rizin Native Decompilation (Ghidra unavailable)
   Binary : libfoo.so
 ════════════════════════════════════════════════════════════════════════════
 
@@ -3940,7 +3940,7 @@ Start: Ghidra decompilation fails
     │                                  ├─ Is it libfreetype/libfontmanager? ── Yes ──→ Add /tmp to LD_LIBRARY_PATH
     │                                  │                                          │
     │                                  │                                          No ──→
-    │                                  │                                          │   Is it libC++_shared.so? ── Yes ──→ Use rizin fallback
+    │                                  │                                          │   Is it libC++_shared.so? ── Yes ──→ Use rizin manually
     │                                  │                                          │   │                                    │
     │                                  │                                          │   │                                    No ──→
     │                                  │                                          │   │                                    Check Ghidra logs, try again

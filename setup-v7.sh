@@ -7,7 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SCRIPT="$ROOT/scripts/setup.sh"
 
-if [[ ! -f "$SCRIPT" ]]; then
+if [ ! -f "$SCRIPT" ]; then
     echo "ERROR: $SCRIPT not found. Are you running from the extracted REA-V7 root?" >&2
     exit 1
 fi

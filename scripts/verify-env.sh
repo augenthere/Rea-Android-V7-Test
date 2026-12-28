@@ -114,7 +114,11 @@ with open(result_file, "w") as f:
     json.dump(checks, f)
 PYEOF
     else
-        echo "  WARN  $name"
+        if [[ "$ok" -eq 1 ]]; then
+            echo "  PASS  $name"
+        else
+            echo "  WARN  $name"
+        fi
     fi
 }
 
