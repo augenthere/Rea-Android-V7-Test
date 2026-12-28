@@ -138,7 +138,7 @@ case "$cmd" in
 
         # Cache check
         if python3 "$ROOT/analysis-cache.py" check "$TARGET" >/dev/null 2>&1; then
-            local cached
+            cached=""
             cached=$(python3 "$ROOT/analysis-cache.py" get "$TARGET" 2>/dev/null || echo "")
             echo -e "${C_GREEN}[CACHE HIT]${C_RESET} $TARGET -> $cached"
             exit 0
@@ -234,7 +234,7 @@ case "$cmd" in
             zword)
                 bash "$ROOT/zword-decompile.sh" "$TARGET" "$OUTPUT" ;;
             rizin)
-                command -v rizin >/dev/null 2>&1 && rizin -q -i "$TARGET" > "$OUTPUT" 2>&1 || echo "rizin not available" ;;
+                if command -v rizin >/dev/null 2>&1; then rizin -q -c "aaa; pdc" "$TARGET" > "$OUTPUT" 2>&1; else echo "rizin not available" >&2; exit 1; fi ;;
             *)
                 echo "No supported decompiler for this file type." >&2
                 exit 1

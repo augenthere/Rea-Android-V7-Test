@@ -142,13 +142,13 @@ echo ""
 echo "--- Category 3: File Identity & Auto ---"
 
 run_contains "31. identify ELF64 type" "bash $IDENTIFY_Q $ELF64_Q --identify-only 2>&1 | grep Type" "elf64"
-run_test "32. identify-file.sh ELF64 exit" "bash $IDENTIFY_Q $ELF64_Q >/dev/null 2>&1" 1
+run_test "32. identify-file.sh ELF64 exit" "bash $IDENTIFY_Q $ELF64_Q >/dev/null 2>&1" 0
 run_contains "33. identify APK type" "bash $IDENTIFY_Q $APK_Q --identify-only 2>&1 | grep Type" "apk"
 run_contains "34. identify DEX type" "bash $IDENTIFY_Q $DEX_Q --identify-only 2>&1 | grep Type" "dex"
 run_contains "35. identify PE type" "bash $IDENTIFY_Q $PE_Q --identify-only 2>&1 | grep Type" "pe"
 run_contains "36. identify TEXT type" "bash $IDENTIFY_Q $TEXT_Q --identify-only 2>&1 | grep Type" "text"
 run_contains "37. identify UNKNOWN type" "bash $IDENTIFY_Q $UNKNOWN_Q --identify-only 2>&1 | grep Type" "unknown"
-run_test "38. auto command ELF64" "bash $REA6_Q auto $ELF64_Q >/dev/null 2>&1" 1
+run_test "38. auto command ELF64" "bash $REA6_Q auto $ELF64_Q >/dev/null 2>&1" 0
 run_contains "39. auto JSON output" "bash $IDENTIFY_Q $ELF64_Q --identify-only --json 2>&1" "elf64"
 run_contains "40. auto JSON has missing tools" "bash $IDENTIFY_Q $ELF64_Q --identify-only --json 2>&1" "missing"
 
@@ -215,9 +215,9 @@ run_test "81. rea7.sh crypto on text" "bash $REA6_Q crypto $TEXT_Q" 0
 run_test "82. rea7.sh callgraph on text" "bash $REA6_Q callgraph $TEXT_Q" 0
 run_test "83. rea7.sh triage on ELF" "bash $REA6_Q triage $ELF64_Q /tmp/rea_smoke/triage_out" 0
 run_test "84. rea7.sh native-analyze ELF" "bash $REA6_Q native-analyze $ELF64_Q /tmp/rea_smoke/native_out" 1
-run_test "85. rea7.sh decompile-native ELF" "bash $REA6_Q decompile-native $ELF64_Q /tmp/rea_smoke/decomp_out.txt" 1
-run_test "86. rea7.sh analyze ELF" "bash $REA6_Q analyze $ELF64_Q /tmp/rea_smoke/analyze_out" 1
-run_test "87. rea7.sh analyze APK" "bash $REA6_Q analyze $APK_Q /tmp/rea_smoke/analyze_apk_out" 1
+run_test "85. rea7.sh decompile-native ELF" "bash $REA6_Q decompile-native $ELF64_Q /tmp/rea_smoke/decomp_out.txt" 0
+run_test "86. rea7.sh analyze ELF" "bash $REA6_Q analyze $ELF64_Q /tmp/rea_smoke/analyze_out" 0
+run_test "87. rea7.sh analyze APK" "bash $REA6_Q analyze $APK_Q /tmp/rea_smoke/analyze_apk_out" 0
 run_test "88. rea7.sh decompile ELF" "bash $REA6_Q decompile $ELF64_Q" 1
 run_test "89. rea7.sh identify APK" "bash $REA6_Q identify $APK_Q" 1
 run_test "90. rea7.sh anti-bla on ELF" "bash $REA6_Q anti-bla $ELF64_Q /tmp/rea_smoke/bla_out" 0
@@ -248,7 +248,7 @@ run_test "104. Very small file" "printf '\\x7f' > /tmp/rea_smoke/tiny.bin && bas
 run_test "105. File with spaces" "printf '\\x7fELF\\x02' > '/tmp/rea_smoke/test file with spaces.so' && bash $REA6_Q auto '/tmp/rea_smoke/test file with spaces.so'" 1
 run_test "106. identify-file.sh --json valid" "bash $IDENTIFY_Q $ELF64_Q --identify-only --json 2>&1 | python3 -m json.tool >/dev/null 2>&1" 0
 run_test "107. identify-file.sh --no-cache" "bash $IDENTIFY_Q $ELF64_Q --no-cache >/dev/null 2>&1" 1
-run_test "108. identify-file.sh --no-fallback" "bash $IDENTIFY_Q $ELF64_Q --no-fallback >/dev/null 2>&1" 1
+run_test "108. identify-file.sh --no-fallback" "bash $IDENTIFY_Q $ELF64_Q --no-fallback >/dev/null 2>&1" 0
 run_test "109. rea7.sh --json flag parsed" "bash $REA6_Q --json status >/dev/null 2>&1 || true" 0
 run_test "110. All smoke tests summary" "echo 'Tests complete'" 0
 
