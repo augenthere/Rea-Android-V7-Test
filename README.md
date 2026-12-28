@@ -45,10 +45,9 @@ sh setup-v7.sh android-tools ghidra
 # Everything:
 sh setup-v7.sh all
 
-# 3. Build the REA CLI runtime (required for rea.mjs)
+# 3. Install REA CLI dependencies (required for rea.mjs)
 cd rea-android-ultimate/rea-repo
 npm ci --no-bin-links --ignore-scripts
-npm run build:cached
 cd ../..
 
 # 4. Source environment
@@ -97,7 +96,7 @@ node rea-android-ultimate/rea-repo/scripts/rea.mjs doctor --format json
 ```bash
 sh setup-v7.sh core
 cd rea-android-ultimate/rea-repo
-npm ci --no-bin-links --ignore-scripts && npm run build:cached
+npm ci --no-bin-links --ignore-scripts
 source /data/local/tmp/.../rea_port/rea-env.sh
 node scripts/rea.mjs doctor
 ```
@@ -116,7 +115,7 @@ node scripts/rea.mjs doctor
 
 | Problem | Cause | Fix |
 |---------|-------|-----|
-| `rea.mjs` import errors | No `dist/` | Run `npm run build:cached` or download `android-tools` |
+| `rea.mjs` import errors | Missing Node dependencies | Run `npm ci --no-bin-links --ignore-scripts`; `dist/` is already bundled |
 | `setup.sh` fails | No `.harness/` | Run `sh setup-v7.sh android-tools` |
 | Kuna/Zword help broken | Bad `head` on bash binary | Fixed in V7.1 |
 | Fission/Kuna/Zword not found | Wrong scratch paths | Run `sh setup-v7.sh fission kuna zword` |
@@ -587,16 +586,17 @@ This sets:
 - `FONTCONFIG_FILE` — Font configuration for Ghidra
 - `HOME`, `TMPDIR` — Writable directories
 
-## Step 4: Build the REA CLI Runtime
+## Step 4: Install REA CLI Dependencies
 
-The core archive includes pre-built runtime files, but the REA CLI still needs its Node dependencies installed from the bundled lockfile:
+The core archive includes pre-built runtime files. Install the bundled Node dependencies:
 
 ```bash
 cd rea-android-ultimate/rea-repo
 npm ci --no-bin-links --ignore-scripts
-npm run build:cached
 cd ../..
 ```
+
+No separate `npm run build:cached` step is required for normal use.
 
 ## Step 5: Verify
 

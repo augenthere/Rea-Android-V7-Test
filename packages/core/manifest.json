@@ -35,5 +35,5 @@
     "rea-clean",
     "rea-tui"
   ],
-  "notes": "Run 'npm ci --no-bin-links && npm run build:cached' in rea-repo to build dist/, OR download 'android-tools' + 'ghidra' packages for pre-built binaries."
+  "notes": "Run 'npm ci --no-bin-links --ignore-scripts' in rea-repo; dist/ is already bundled, OR download 'android-tools' + 'ghidra' packages for pre-built binaries."
 }
