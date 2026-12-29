@@ -7,21 +7,11 @@
 set -uo pipefail
 
 # ── Determine workspace root dynamically ──
-# If REA_HOME is set, use it; otherwise find REA-V7 directory
+# Prefer the directory containing this script so the archive works from any path.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WS="$(cd "$SCRIPT_DIR/.." && pwd)"
 if [[ -n "${REA_HOME:-}" && -d "$REA_HOME" ]]; then
     WS="$REA_HOME"
-elif [[ -d "/storage/emulated/0/Rea Github Upload Path/REA-V7" ]]; then
-    WS="/storage/emulated/0/Rea Github Upload Path/REA-V7"
-elif [[ -d "/storage/emulated/0/Rea Android V7" ]]; then
-    WS="/storage/emulated/0/Rea Android V7"
-elif [[ -d "/storage/emulated/0/Rea V7" ]]; then
-    WS="/storage/emulated/0/Rea V7"
-else
-    # Fallback: try to find any Rea* directory
-    WS=$(find /storage/emulated/0 -maxdepth 2 -type d -name "Rea*" 2>/dev/null | head -1)
-    if [[ -z "$WS" ]]; then
-        WS="/storage/emulated/0"
-    fi
 fi
 
 REPO="$WS/rea-android-ultimate/rea-repo"

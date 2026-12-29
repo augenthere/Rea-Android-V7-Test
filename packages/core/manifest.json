@@ -14,7 +14,8 @@
     "rea-android-ultimate/rea-repo/extras/ (43 extra scripts)",
     "rea-android-ultimate/rea-repo/dist/ (pre-built CLI runtime)",
     "rea-android-ultimate/rea-repo/package.json",
-    "rea-android-ultimate/workbench/ (web dashboard)"
+    "rea-android-ultimate/workbench/ (web dashboard)",
+    "rea-android-ultimate/rea-repo/skills/reverse-engineer-anything/ (generated skill bundle)"
   ],
   "dependencies": [],
   "optionalDependencies": [
