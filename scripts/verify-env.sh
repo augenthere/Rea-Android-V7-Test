@@ -156,6 +156,42 @@ else
     SKIP=$((SKIP+1))
 fi
 
+if [[ $JSON_MODE -eq 0 ]]; then echo ""; echo "Packages:"; fi
+package_check() {
+    local name="$1"; local test_cmd="$2"
+    if eval "$test_cmd" >/dev/null 2>&1; then
+        PASS=$((PASS+1))
+        if [[ $JSON_MODE -eq 0 ]]; then echo "  PASS  $name installed"; fi
+        if [[ $JSON_MODE -eq 1 ]]; then
+            python3 - "$RESULT_FILE" "$name" 1 "installed" <<'PYEOF'
+import json, sys
+result_file, name, ok_str, classification = sys.argv[1:5]
+with open(result_file) as f: checks = json.load(f)
+checks.append({"name": name, "ok": ok_str == "1", "classification": classification, "detail": "installed"})
+with open(result_file, "w") as f: json.dump(checks, f)
+PYEOF
+        fi
+    else
+        WARN=$((WARN+1))
+        if [[ $JSON_MODE -eq 0 ]]; then echo "  WARN  $name not installed"; fi
+        if [[ $JSON_MODE -eq 1 ]]; then
+            python3 - "$RESULT_FILE" "$name" 0 "not_installed" <<'PYEOF'
+import json, sys
+result_file, name, ok_str, classification = sys.argv[1:5]
+with open(result_file) as f: checks = json.load(f)
+checks.append({"name": name, "ok": ok_str == "1", "classification": classification, "detail": "not installed"})
+with open(result_file, "w") as f: json.dump(checks, f)
+PYEOF
+        fi
+    fi
+}
+package_check "core" "test -f '$REPO/scripts/rea.mjs' && test -d '$REPO/dist'"
+package_check "android-tools" "test -f '$SCRATCH/.harness/apktool.jar' && test -x '$SCRATCH/.harness/bin/rizin'"
+package_check "ghidra" "test -x '$SCRATCH/ghidra/ghidra_11.0_DEV/support/analyzeHeadless'"
+package_check "fission" "test -x '/data/local/tmp/androidharness-scratch/fission-android/fission-aarch64-linux-android/bin/fission_cli'"
+package_check "kuna" "test -f '/data/local/tmp/androidharness-scratch/kuna/kuna-v1.1019-linux-arm64/kuna' || test -f '/data/local/tmp/androidharness-scratch/kuna/kuna-v1.1019-linux-arm64/bin/kuna'"
+package_check "zword" "test -x '/data/local/tmp/androidharness-scratch/zword/zword-v0.2.2-aarch64-unknown-linux-gnu/zword' || test -x '/data/local/tmp/androidharness-scratch/zword/zword-v0.2.2-aarch64-unknown-linux-gnu/bin/zword'"
+
 # ── Output ──
 if [[ $JSON_MODE -eq 1 ]]; then
     HEALTHY="false"

@@ -16,6 +16,7 @@ REA_HOME="${REA_HOME:-$WS/rea-android-ultimate}"
 REA_TOOLS="${REA_TOOLS:-$REA_HOME/.harness}"
 REA_TMP="${REA_TMP:-/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port}"
 SCRATCH="$REA_TMP"
+SCRATCH_ALT="${REA_SCRATCH_ALT:-/data/local/tmp/androidharness-scratch}"
 HARNESS_LIB="$SCRATCH/.harness/lib"
 HARNESS_BIN="$SCRATCH/.harness/bin"
 
@@ -172,6 +173,8 @@ chmod +x "$SCRATCH/rea-env.sh"
 # Doctor
 echo ""
 echo "Running doctor..."
+# Load the generated environment so doctor checks the same paths users will use.
+. "$SCRATCH/rea-env.sh"
 node scripts/rea.mjs doctor --format json 2>/dev/null > /tmp/rea-doctor.json || true
 
 echo ""
@@ -212,11 +215,23 @@ echo "Source env before use:  source $SCRATCH/rea-env.sh"
 echo "Run:  cd rea-repo && node scripts/rea.mjs doctor --format json"
 echo "Ghidra:  bash ghidra-decompile.sh <binary> [output.txt]"
 
-# Print package installation summary with guidance
+# Print package installation summary with guidance.
+# A package counts as installed only when its runtime artifact is present.
+package_installed() {
+    case "$1" in
+        core)         [ -f "$REPO/scripts/rea.mjs" ] && [ -d "$REPO/dist" ] ;;
+        android-tools) [ -f "$SCRATCH/.harness/apktool.jar" ] && [ -x "$SCRATCH/.harness/bin/rizin" ] && [ -f "$SCRATCH/.harness/jadx/lib/jadx-headless-mcp-0.7.1-all.jar" ] ;;
+        ghidra)       [ -d "$SCRATCH/ghidra/ghidra_11.0_DEV" ] && [ -f "$SCRATCH/ghidra/ghidra_11.0_DEV/support/analyzeHeadless" ] ;;
+        fission)      [ -x "$SCRATCH_ALT/fission-android/fission-aarch64-linux-android/bin/fission_cli" ] ;;
+        kuna)         [ -f "$SCRATCH_ALT/kuna/kuna-v1.1019-linux-arm64/kuna" ] || [ -f "$SCRATCH_ALT/kuna/kuna-v1.1019-linux-arm64/bin/kuna" ] ;;
+        zword)        [ -x "$SCRATCH_ALT/zword/zword-v0.2.2-aarch64-unknown-linux-gnu/zword" ] || [ -x "$SCRATCH_ALT/zword/zword-v0.2.2-aarch64-unknown-linux-gnu/bin/zword" ] ;;
+    esac
+}
+
 echo ""
 echo "=== Package Summary ==="
 for pkg in core android-tools ghidra fission kuna zword; do
-    if want_package "$pkg"; then
+    if package_installed "$pkg"; then
         echo "  ✓ $pkg installed"
     else
         echo "  ✗ $pkg not installed (download rea-v7-$pkg.zip from GitHub Releases)"
