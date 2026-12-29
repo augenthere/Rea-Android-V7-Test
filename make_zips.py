@@ -13,6 +13,7 @@ PACKAGE_FILES = {
         "rea-android-ultimate/rea-repo/src",
         "rea-android-ultimate/rea-repo/scripts",
         "rea-android-ultimate/rea-repo/.agents",
+        "rea-android-ultimate/rea-repo/skills",
         "rea-android-ultimate/rea-repo/extras",
         "rea-android-ultimate/rea-repo/package.json",
         "rea-android-ultimate/rea-repo/package-lock.json",
