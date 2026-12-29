@@ -175,10 +175,16 @@ echo ""
 echo "Running doctor..."
 # Load the generated environment so doctor checks the same paths users will use.
 . "$SCRATCH/rea-env.sh"
-node scripts/rea.mjs doctor --format json 2>/dev/null > /tmp/rea-doctor.json || true
+if [ -d "$REPO/node_modules" ]; then
+    node scripts/rea.mjs doctor --format json 2>/dev/null > /tmp/rea-doctor.json || true
+else
+    echo "  (skipping doctor - run 'npm ci --no-bin-links --ignore-scripts' first)"
+    echo "" > /tmp/rea-doctor.json
+fi
 
 echo ""
 echo "=== Results ==="
+if [ -s /tmp/rea-doctor.json ]; then
 python3 - /tmp/rea-doctor.json <<'PYEOF' 2>/dev/null || echo "  (doctor output not parseable)"
 import json, sys
 try:
@@ -189,6 +195,9 @@ try:
 except Exception:
     print("  (doctor output not parseable)")
 PYEOF
+else
+    echo "  (doctor skipped - node_modules not installed)"
+fi
 
 # Ghidra verification
 if [ -d "$SCRATCH/ghidra/ghidra_11.0_DEV" ]; then

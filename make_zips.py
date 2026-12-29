@@ -10,6 +10,7 @@ PACKAGE_FILES = {
         "CREDITS.txt",
         "setup-v7.sh",
         "scripts",
+        "rea-android-ultimate/.harness",
         "rea-android-ultimate/rea-repo/src",
         "rea-android-ultimate/rea-repo/scripts",
         "rea-android-ultimate/rea-repo/.agents",

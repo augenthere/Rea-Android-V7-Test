@@ -30,7 +30,7 @@ REA Android V7 is a modular, offline-first reverse engineering toolkit for Andro
 ## ⚡ Quick Start
 
 ```bash
-## 1. Download core (~13 MB)
+## 1. Download core (~345 MB)
 wget https://github.com/augenthere/Rea-Android/releases/download/v7.0.0/rea-v7-core.zip
 unzip rea-v7-core.zip
 cd REA-V7
@@ -63,7 +63,7 @@ node rea-android-ultimate/rea-repo/scripts/rea.mjs doctor --format json
 
 | Package | Size | Provides | Required For |
 |---------|------|----------|--------------|
-| **core** | 13 MB | REA CLI, scripts, 110 tools, pre-built dist | Everything (base) |
+| **core** | ~345 MB | REA CLI, scripts, JDKs, jadx, apktool, aapt2, rizin, pre-built dist | Everything (base) |
 | **android-tools** | ~400 MB | rizin, apktool, jadx, aapt2, JDK 21 | APK analysis, decompilation, scanning |
 | **ghidra** | ~384 MB | Ghidra 11.0 DEV + JDK 17 | Native decompilation, C pseudo-code |
 | **fission** | ~102 MB | Fission binary analysis | Firmware, ELF analysis |
@@ -210,7 +210,7 @@ Use these only on targets you are authorized to analyze.
 
 ```
 REA-V7/
-├── rea-v7-core.zip          # Core (21 MB) - download this
+├── rea-v7-core.zip          # Core (~345 MB) - download this
 ├── setup-v7.sh              # Modular installer
 ├── scripts/                 # 23 standalone tools
 ├── packages/                # Package manifests

@@ -122,8 +122,8 @@ fi
 # ── Core tools ──
 if [[ $JSON_MODE -eq 0 ]]; then echo "Core tools:"; fi
 check "java (JDK)" "java -version 2>&1 | grep -qi 'openjdk\|hotspot\|version'"
-soft_check "java (JDK 17)" "/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/.harness/lib/jvm/java-17-openjdk/bin/java -version 2>&1 | grep -q '17\.'"
-soft_check "java (JDK 21)" "/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/.harness/lib/jvm/java-21-openjdk/bin/java -version 2>&1 | grep -q '21\.'"
+soft_check "java (JDK 17)" "$SCRATCH/.harness/lib/jvm/java-17-openjdk/bin/java -version 2>&1 | grep -q '17\.'"
+soft_check "java (JDK 21)" "$SCRATCH/.harness/lib/jvm/java-21-openjdk/bin/java -version 2>&1 | grep -q '21\.'"
 check "rizin" "rizin -v 2>&1 | grep -qi 'rizin'"
 check "aapt2" "aapt2 version 2>&1 | grep -qi 'aapt'"
 check "node" "node --version 2>&1 | grep -qi 'v'"
@@ -188,9 +188,9 @@ PYEOF
 package_check "core" "test -f '$REPO/scripts/rea.mjs' && test -d '$REPO/dist'"
 package_check "android-tools" "test -f '$SCRATCH/.harness/apktool.jar' && test -x '$SCRATCH/.harness/bin/rizin'"
 package_check "ghidra" "test -x '$SCRATCH/ghidra/ghidra_11.0_DEV/support/analyzeHeadless'"
-package_check "fission" "test -x '/data/local/tmp/androidharness-scratch/fission-android/fission-aarch64-linux-android/bin/fission_cli'"
-package_check "kuna" "test -f '/data/local/tmp/androidharness-scratch/kuna/kuna-v1.1019-linux-arm64/kuna' || test -f '/data/local/tmp/androidharness-scratch/kuna/kuna-v1.1019-linux-arm64/bin/kuna'"
-package_check "zword" "test -x '/data/local/tmp/androidharness-scratch/zword/zword-v0.2.2-aarch64-unknown-linux-gnu/zword' || test -x '/data/local/tmp/androidharness-scratch/zword/zword-v0.2.2-aarch64-unknown-linux-gnu/bin/zword'"
+package_check "fission" "test -x '$SCRATCH_ALT/fission-android/fission-aarch64-linux-android/bin/fission_cli'"
+package_check "kuna" "test -f '$SCRATCH_ALT/kuna/kuna-v1.1019-linux-arm64/kuna' || test -f '$SCRATCH_ALT/kuna/kuna-v1.1019-linux-arm64/bin/kuna'"
+package_check "zword" "test -x '$SCRATCH_ALT/zword/zword-v0.2.2-aarch64-unknown-linux-gnu/zword' || test -x '$SCRATCH_ALT/zword/zword-v0.2.2-aarch64-unknown-linux-gnu/bin/zword'"
 
 # ── Output ──
 if [[ $JSON_MODE -eq 1 ]]; then
