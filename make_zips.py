@@ -28,7 +28,6 @@ PACKAGE_FILES = {
         "rea-android-ultimate/.harness/apktool.jar",
         "rea-android-ultimate/.harness/jadx",
         "rea-android-ultimate/.harness/bin/rizin",
-        "tools/jdk/java-21-openjdk",
         "scripts/native-analysis.sh",
         "scripts/ghidra-decompile.sh",
     ],
