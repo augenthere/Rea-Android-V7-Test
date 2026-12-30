@@ -173,13 +173,15 @@ PYEOF
         fi
     else
         WARN=$((WARN+1))
-        if [[ $JSON_MODE -eq 0 ]]; then echo "  WARN  $name not installed"; fi
+        if [[ $JSON_MODE -eq 0 ]]; then
+            echo "  WARN  $name not installed (expected for core-only; install the package if needed)"
+        fi
         if [[ $JSON_MODE -eq 1 ]]; then
             python3 - "$RESULT_FILE" "$name" 0 "not_installed" <<'PYEOF'
 import json, sys
 result_file, name, ok_str, classification = sys.argv[1:5]
 with open(result_file) as f: checks = json.load(f)
-checks.append({"name": name, "ok": ok_str == "1", "classification": classification, "detail": "not installed"})
+checks.append({"name": name, "ok": ok_str == "1", "classification": classification, "detail": "not installed (optional package)"})
 with open(result_file, "w") as f: json.dump(checks, f)
 PYEOF
         fi

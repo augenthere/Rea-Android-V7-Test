@@ -13,7 +13,15 @@ FONTCONFIG_SRC="$WS/ghidra/fontconfig/fonts.conf"
 
 # Portable paths
 REA_HOME="${REA_HOME:-$WS/rea-android-ultimate}"
-REA_TOOLS="${REA_TOOLS:-$REA_HOME/.harness}"
+# .harness may be at rea-android-ultimate/.harness (source tree) or not present (zip).
+# Also check workspace root and tools/ for extracted package files.
+if [ -d "$REA_HOME/.harness" ]; then
+    REA_TOOLS="${REA_TOOLS:-$REA_HOME/.harness}"
+elif [ -d "$WS/.harness" ]; then
+    REA_TOOLS="${REA_TOOLS:-$WS/.harness}"
+else
+    REA_TOOLS="${REA_TOOLS:-$REA_HOME/.harness}"
+fi
 REA_TMP="${REA_TMP:-/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port}"
 SCRATCH="$REA_TMP"
 SCRATCH_ALT="${REA_SCRATCH_ALT:-/data/local/tmp/androidharness-scratch}"
@@ -38,6 +46,7 @@ want_package() {
 
 # 1. Writable scratch + port dirs
 mkdir -p "$SCRATCH" "$SCRATCH/home" "$SCRATCH/tmp" "$SCRATCH/ghidra" "$SCRATCH/ghidra/home" "$SCRATCH/ghidra/tmp" "$SCRATCH/ghidra/fontconfig"
+mkdir -p "$SCRATCH/.harness" "$SCRATCH/.harness/bin" "$SCRATCH/.harness/lib" "$SCRATCH/.harness/lib/jvm"
 
 # 2. Copy bundled toolchain to scratch (shared storage is noexec)
 if [ ! -d "$SCRATCH/.harness" ] && [ -d "$REA_TOOLS" ]; then
@@ -106,8 +115,16 @@ JAVA_HOME_17="$SCRATCH/.harness/lib/jvm/java-17-openjdk"
 # 3. rish (Shizuku) lives in scratch; it is part of core and Android tools
 if want_package core || want_package android-tools || want_package all; then
     if [ ! -f "$SCRATCH/rish" ]; then
-        cp "$WS/rea-android-ultimate/rish" "$SCRATCH/rish" 2>/dev/null || true
-        cp "$WS/rea-android-ultimate/rish_shizuku.dex" "$SCRATCH/rish_shizuku.dex" 2>/dev/null || true
+        for rish_src in "$WS/rea-android-ultimate/rish" "$WS/rish"; do
+            if [ -f "$rish_src" ]; then
+                cp "$rish_src" "$SCRATCH/rish" 2>/dev/null && break
+            fi
+        done
+        for dex_src in "$WS/rea-android-ultimate/rish_shizuku.dex" "$WS/rish_shizuku.dex"; do
+            if [ -f "$dex_src" ]; then
+                cp "$dex_src" "$SCRATCH/rish_shizuku.dex" 2>/dev/null && break
+            fi
+        done
         chmod +x "$SCRATCH/rish" 2>/dev/null || true
     fi
     
@@ -137,10 +154,13 @@ echo "[7/7] Installing REA skill..."
 export HOME="$SCRATCH/home"
 export TMPDIR="$SCRATCH/tmp"
 cd "$REPO"
-sh -c 'node scripts/generate-skill-metadata.mjs' 2>/dev/null || true
-node scripts/rea.mjs setup --yes 2>&1 | tail -2 || true
-sleep 1
-node scripts/rea.mjs setup --yes 2>&1 | tail -1 || true
+if [ -d "$REPO/node_modules" ]; then
+    sh -c 'node scripts/generate-skill-metadata.mjs' 2>/dev/null || true
+    node scripts/rea.mjs setup --yes 2>&1 | tail -2 || true
+else
+    echo "  (skipping skill setup - run 'npm ci --no-bin-links --ignore-scripts' first)"
+    echo "  Then run: cd rea-repo && node scripts/rea.mjs setup --yes"
+fi
 
 echo "Refreshing client registration..."
 mkdir -p "$SCRATCH/home/.codex"

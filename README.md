@@ -23,7 +23,7 @@ REA Android V7 is a modular, offline-first reverse engineering toolkit for Andro
 **[Visit the REA Android landing page](https://augenthere.github.io/Rea-Android/)**
 
 > **Requires [AndroidHarness](https://github.com/Sanuu7/AndroidHarness) by Sanu to run.**
-> AndroidHarness is the native Android app that provides the Linux toolchain, Shizuku integration, and execution environment REA Android V7 needs. Install it from the Play Store or build from source: https://github.com/Sanuu7/AndroidHarness
+> AndroidHarness is the native Android app that provides the Linux toolchain (including Node.js, Python, Java), Shizuku integration, and execution environment REA Android V7 needs. Node.js and Python are NOT bundled in the REA zip — they come from AndroidHarness. Install AndroidHarness from the Play Store or build from source: https://github.com/Sanuu7/AndroidHarness
 
 ---
 
