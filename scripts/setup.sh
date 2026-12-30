@@ -243,6 +243,10 @@ package_installed() {
 echo ""
 echo "=== Package Summary ==="
 for pkg in core android-tools ghidra fission kuna zword; do
+    if ! want_package "$pkg"; then
+        echo "  ✗ $pkg not installed (download rea-v7-$pkg.zip from GitHub Releases)"
+        continue
+    fi
     if package_installed "$pkg"; then
         echo "  ✓ $pkg installed"
     else
