@@ -40,9 +40,12 @@ want_package() {
 mkdir -p "$SCRATCH" "$SCRATCH/home" "$SCRATCH/tmp" "$SCRATCH/ghidra" "$SCRATCH/ghidra/home" "$SCRATCH/ghidra/tmp" "$SCRATCH/ghidra/fontconfig"
 
 # 2. Copy bundled toolchain to scratch (shared storage is noexec)
-if [ ! -d "$SCRATCH/.harness" ]; then
+if [ ! -d "$SCRATCH/.harness" ] && [ -d "$REA_TOOLS" ]; then
   echo "[1/7] Copying bundled toolchain to scratch (noexec-safe)..."
   cp -a "$REA_TOOLS" "$SCRATCH/.harness"
+fi
+if [ ! -d "$SCRATCH/.harness" ]; then
+  echo "[1/7] No bundled toolchain found; relying on extracted package files."
 fi
 chmod +x "$SCRATCH/.harness/bin"/* 2>/dev/null || true
 chmod +x "$SCRATCH/.harness/lib/jvm/java-21-openjdk/bin"/* 2>/dev/null || true

@@ -10,7 +10,6 @@ PACKAGE_FILES = {
         "CREDITS.txt",
         "setup-v7.sh",
         "scripts",
-        "rea-android-ultimate/.harness",
         "rea-android-ultimate/rea-repo/src",
         "rea-android-ultimate/rea-repo/scripts",
         "rea-android-ultimate/rea-repo/.agents",
@@ -28,12 +27,14 @@ PACKAGE_FILES = {
         "rea-android-ultimate/.harness/apktool.jar",
         "rea-android-ultimate/.harness/jadx",
         "rea-android-ultimate/.harness/bin/rizin",
+        "tools/jdk/java-21-openjdk",
         "scripts/native-analysis.sh",
         "scripts/ghidra-decompile.sh",
     ],
     "rea-v7-ghidra": [
         "ghidra/ghidra-arm64.tar.gz",
         "ghidra/scripts",
+        "tools/jdk/java-17-openjdk",
         "scripts/ghidra-decompile.sh",
     ],
     "rea-v7-fission": [

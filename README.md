@@ -30,7 +30,7 @@ REA Android V7 is a modular, offline-first reverse engineering toolkit for Andro
 ## ⚡ Quick Start
 
 ```bash
-## 1. Download core (~361 MB)
+## 1. Download core (~13 MB)
 wget https://github.com/augenthere/Rea-Android/releases/download/v7.0.0/rea-v7-core.zip
 unzip rea-v7-core.zip
 cd REA-V7
@@ -63,14 +63,14 @@ node rea-android-ultimate/rea-repo/scripts/rea.mjs doctor --format json
 
 | Package | Size | Provides | Required For |
 |---------|------|----------|--------------|
-| **core** | ~361 MB | REA CLI, scripts, JDKs, jadx, apktool, aapt2, rizin, pre-built dist | Everything (base) |
-| **android-tools** | ~400 MB | rizin, apktool, jadx, aapt2, JDK 21 | APK analysis, decompilation, scanning |
-| **ghidra** | ~384 MB | Ghidra 11.0 DEV + JDK 17 | Native decompilation, C pseudo-code |
+| **core** | ~13 MB | REA CLI, scripts, pre-built dist | Everything (base) |
+| **android-tools** | ~190 MB | rizin, apktool, jadx, aapt2, JDK 21 | APK analysis, decompilation, scanning |
+| **ghidra** | ~507 MB | Ghidra 11.0 DEV + JDK 17 | Native decompilation, C pseudo-code |
 | **fission** | ~102 MB | Fission binary analysis | Firmware, ELF analysis |
 | **kuna** | ~35 MB | Kuna decompiler | Additional native analysis |
 | **zword** | ~30 MB | Zword decompiler | Additional native analysis |
 
-**Total (all): ~972 MB** — but most users only need `core` + `android-tools` (~421 MB).
+**Total (all): ~1.1 GB** — but most users only need `core` + `android-tools` (~203 MB).
 
 ---
 
@@ -210,7 +210,7 @@ Use these only on targets you are authorized to analyze.
 
 ```
 REA-V7/
-├── rea-v7-core.zip          # Core (~361 MB) - download this
+├── rea-v7-core.zip          # Core (~13 MB) - download this
 ├── setup-v7.sh              # Modular installer
 ├── scripts/                 # 23 standalone tools
 ├── packages/                # Package manifests
@@ -243,8 +243,8 @@ REA-V7/
 | Asset | Size | SHA256 |
 |-------|------|--------|
 | `rea-v7-core.zip` | ~361 MB | (see release) |
-| `rea-v7-android-tools.zip` | 60.5 MB | (see release) |
-| `rea-v7-ghidra.zip` | 380.5 MB | (see release) |
+| `rea-v7-android-tools.zip` | ~190 MB | (see release) |
+| `rea-v7-ghidra.zip` | ~507 MB | (see release) |
 | `rea-v7-fission.zip` | 101 MB | (see release) |
 | `rea-v7-kuna.zip` | 34.0 MB | (see release) |
 | `rea-v7-zword.zip` | 29.8 MB | (see release) |
