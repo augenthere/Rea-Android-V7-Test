@@ -36,6 +36,7 @@ PACKAGE_FILES = {
         "ghidra/ghidra-arm64.tar.gz",
         "ghidra/scripts",
         "tools/jdk/java-17-openjdk",
+        "rea-android-ultimate/.harness/lib/libandroid-shmem.so",
         "scripts/ghidra-decompile.sh",
     ],
     "rea-v7-fission": [
