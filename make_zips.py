@@ -11,6 +11,7 @@ PACKAGE_FILES = {
         "setup-v7.sh",
         "scripts",
         "tools/jdk/java-21-openjdk",
+        "rea-android-ultimate/.harness/lib/libandroid-shmem.so",
         "rea-android-ultimate/rea-repo/src",
         "rea-android-ultimate/rea-repo/scripts",
         "rea-android-ultimate/rea-repo/.agents",

@@ -56,6 +56,14 @@ fi
 if [ ! -d "$SCRATCH/.harness" ]; then
   echo "[1/7] No bundled toolchain found; relying on extracted package files."
 fi
+mkdir -p "$SCRATCH/.harness/lib" 2>/dev/null || true
+# Copy libandroid-shmem.so if available (required by OpenJDK on Android)
+for shmem_src in "$WS/rea-android-ultimate/.harness/lib/libandroid-shmem.so" "$WS/.harness/lib/libandroid-shmem.so" "$WS/tools/lib/libandroid-shmem.so"; do
+    if [ -f "$shmem_src" ] && [ ! -f "$SCRATCH/.harness/lib/libandroid-shmem.so" ]; then
+        cp -a "$shmem_src" "$SCRATCH/.harness/lib/libandroid-shmem.so" 2>/dev/null || true
+        break
+    fi
+done
 chmod +x "$SCRATCH/.harness/bin"/* 2>/dev/null || true
 chmod +x "$SCRATCH/.harness/lib/jvm/java-21-openjdk/bin"/* 2>/dev/null || true
 find "$SCRATCH/.harness/lib/jvm/java-21-openjdk/bin" -type f -exec chmod +x {} \; 2>/dev/null || true
@@ -193,34 +201,15 @@ export TMPDIR="$SCRATCH/tmp"
 ENVEOF
 chmod +x "$SCRATCH/rea-env.sh"
 
-# Doctor
+# Doctor (run manually after npm ci)
 echo ""
-echo "Running doctor..."
-# Load the generated environment so doctor checks the same paths users will use.
-. "$SCRATCH/rea-env.sh"
-if [ -d "$REPO/node_modules" ]; then
-    node scripts/rea.mjs doctor --format json 2>/dev/null > /tmp/rea-doctor.json || true
-else
-    echo "  (skipping doctor - run 'npm ci --no-bin-links --ignore-scripts' first)"
-    echo "" > /tmp/rea-doctor.json
-fi
-
-echo ""
-echo "=== Results ==="
-if [ -s /tmp/rea-doctor.json ]; then
-python3 - /tmp/rea-doctor.json <<'PYEOF' 2>/dev/null || echo "  (doctor output not parseable)"
-import json, sys
-try:
-    with open(sys.argv[1]) as f:
-        d = json.load(f)
-    print("  healthy:", d.get("healthy"))
-    print("  environment_healthy:", d.get("environment_healthy"))
-except Exception:
-    print("  (doctor output not parseable)")
-PYEOF
-else
-    echo "  (doctor skipped - node_modules not installed)"
-fi
+echo "=== Setup Complete ==="
+echo "Next steps:"
+echo "  1. cd rea-android-ultimate/rea-repo"
+echo "  2. npm ci --no-bin-links --ignore-scripts"
+echo "  3. cd ../.."
+echo "  4. source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh"
+echo "  5. node rea-android-ultimate/rea-repo/scripts/rea.mjs doctor --format json"
 
 # Ghidra verification
 if [ -d "$SCRATCH/ghidra/ghidra_11.0_DEV" ]; then
