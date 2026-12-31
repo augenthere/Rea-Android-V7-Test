@@ -2,7 +2,7 @@
   "name": "rea-v7-android-tools",
   "version": "7.0.0",
   "description": "REA Android V7 Android Tools — aapt2, apktool, jadx, rizin, native analysis",
-  "size": "~400 MB",
+  "size": "~60 MB",
   "required": false,
   "contents": [
     "rea-android-ultimate/.harness/bin/aapt2",

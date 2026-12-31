@@ -2,7 +2,7 @@
   "name": "rea-v7-core",
   "version": "7.0.0",
   "description": "REA Android V7 Core - Essential reverse engineering tools. Contains REA CLI source, pre-built runtime, 23 standalone scripts, setup, Shizuku integration, and web dashboard. Requires 'android-tools' package for APK analysis, 'ghidra' for native decompilation.",
-  "size": "13 MB",
+  "size": "~142 MB",
   "required": true,
   "contents": [
     "README.md, CREDITS.txt, setup-v7.sh",
