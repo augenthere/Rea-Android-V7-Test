@@ -128,11 +128,15 @@ const registerDoctorCommand = (
               import("../application/Doctor.js"),
               import("../doctorRuntime.js"),
             ]);
-          return runDoctorOwned(
+          const report = await runDoctorOwned(
             options.target,
             createSystemDoctorHost(environment, signal),
             doctorScope(options),
           );
+          if (!report.healthy) {
+            process.exitCode = 1;
+          }
+          return report;
         }),
       ),
   });

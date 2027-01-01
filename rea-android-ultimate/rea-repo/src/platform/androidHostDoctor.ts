@@ -137,23 +137,21 @@ const inspectJavaRuntime = (): DoctorCheck => {
     };
   }
   let version: string | undefined;
-  try {
-    const versionResult = spawnSync(javaBin, ["-version"], {
-      timeout: 15_000,
-      stdio: ["pipe", "pipe", "pipe"],
-    });
-    if (versionResult.error !== undefined) throw versionResult.error;
-    version = versionResult.stderr.toString("utf8").trim();
-  } catch (cause) {
+  const versionResult = spawnSync(javaBin, ["-version"], {
+    timeout: 15_000,
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  if (versionResult.error !== undefined) {
     return {
       name: "android-java-runtime",
       ok: false,
       classification: "missing_dependency",
-      detail: `Java runtime ${javaBin} is unavailable: ${cause instanceof Error ? cause.message : String(cause)}.`,
+      detail: `Java runtime ${javaBin} is unavailable: ${versionResult.error instanceof Error ? versionResult.error.message : String(versionResult.error)}.`,
       remediation:
         "Install OpenJDK 17+ (`pkg install openjdk-17`) and set JAVA_HOME, or point REA_JAVA_HOME at an existing JDK.",
     };
   }
+  version = versionResult.stderr.toString("utf8").trim();
   const major = /^.*version "(\d+)/u.exec(version)?.[1] ?? /^.*version "(\d+)/u.exec(versionResult.stdout.toString("utf8"))?.[1];
   if (major === undefined) {
     return {

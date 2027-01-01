@@ -30,6 +30,7 @@ const RISH_CANDIDATES = [
   "/data/local/tmp/rish",
   "/data/local/tmp/androidharness-scratch/rish",
   "/data/user/0/com.androidharness.app/files/rish",
+  "/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rish",
 ];
 
 export const findRish = (): string | undefined => {
