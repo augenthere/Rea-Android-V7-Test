@@ -154,7 +154,7 @@ const inspectJavaRuntime = (): DoctorCheck => {
         "Install OpenJDK 17+ (`pkg install openjdk-17`) and set JAVA_HOME, or point REA_JAVA_HOME at an existing JDK.",
     };
   }
-  const major = /^.*version "(\d+)/u.exec(version)?.[1];
+  const major = /^.*version "(\d+)/u.exec(version)?.[1] ?? /^.*version "(\d+)/u.exec(versionResult.stdout.toString("utf8"))?.[1];
   if (major === undefined) {
     return {
       name: "android-java-runtime",

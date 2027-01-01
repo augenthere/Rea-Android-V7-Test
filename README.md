@@ -47,7 +47,7 @@ sh setup-v7.sh all
 
 # 3. Install REA CLI dependencies (required for rea.mjs)
 cd rea-android-ultimate/rea-repo
-npm ci --no-bin-links --ignore-scripts
+npm install --no-bin-links --ignore-scripts
 cd ../..
 
 # 4. Source environment
@@ -96,7 +96,7 @@ node rea-android-ultimate/rea-repo/scripts/rea.mjs doctor --format json
 ```bash
 sh setup-v7.sh core
 cd rea-android-ultimate/rea-repo
-npm ci --no-bin-links --ignore-scripts
+npm install --no-bin-links --ignore-scripts
 source /data/local/tmp/.../rea_port/rea-env.sh
 node scripts/rea.mjs doctor
 ```
@@ -115,7 +115,7 @@ node scripts/rea.mjs doctor
 
 | Problem | Cause | Fix |
 |---------|-------|-----|
-| `rea.mjs` import errors | Missing Node dependencies | Run `npm ci --no-bin-links --ignore-scripts`; `dist/` is already bundled |
+| `rea.mjs` import errors | Missing Node dependencies | Run `npm install --no-bin-links --ignore-scripts`; `dist/` is already bundled |
 | `setup.sh` fails | No `.harness/` | Run `sh setup-v7.sh android-tools` |
 | Kuna/Zword help broken | Bad `head` on bash binary | Fixed in V7.1 |
 | Fission/Kuna/Zword not found | Wrong scratch paths | Run `sh setup-v7.sh fission kuna zword` |
@@ -592,7 +592,7 @@ The core archive includes pre-built runtime files. Install the bundled Node depe
 
 ```bash
 cd rea-android-ultimate/rea-repo
-npm ci --no-bin-links --ignore-scripts
+npm install --no-bin-links --ignore-scripts
 cd ../..
 ```
 

@@ -49,10 +49,12 @@ want_package() {
 mkdir -p "$SCRATCH" "$SCRATCH/home" "$SCRATCH/tmp" "$SCRATCH/ghidra" "$SCRATCH/ghidra/home" "$SCRATCH/ghidra/tmp" "$SCRATCH/ghidra/fontconfig"
 mkdir -p "$SCRATCH/.harness" "$SCRATCH/.harness/bin" "$SCRATCH/.harness/lib" "$SCRATCH/.harness/lib/jvm"
 
-# 2. Copy bundled toolchain to scratch (shared storage is noexec)
-if [ ! -d "$SCRATCH/.harness" ] && [ -d "$REA_TOOLS" ]; then
-  echo "[1/7] Copying bundled toolchain to scratch (noexec-safe)..."
-  cp -a "$REA_TOOLS" "$SCRATCH/.harness"
+# 2. Copy/merge bundled toolchain to scratch (shared storage is noexec)
+# Always merge to handle re-runs after adding new packages.
+if [ -d "$REA_TOOLS" ]; then
+  echo "[1/7] Copying/merging bundled toolchain to scratch (noexec-safe)..."
+  mkdir -p "$SCRATCH/.harness"
+  cp -a "$REA_TOOLS"/* "$SCRATCH/.harness/" 2>/dev/null || true
 fi
 if [ ! -d "$SCRATCH/.harness" ]; then
   echo "[1/7] No bundled toolchain found; relying on extracted package files."
@@ -121,8 +123,8 @@ if want_package ghidra || want_package all; then
 fi
 JAVA_HOME_17="$SCRATCH/.harness/lib/jvm/java-17-openjdk"
 
-# 3. rish (Shizuku) lives in scratch; it is part of core and Android tools
-if want_package core || want_package android-tools || want_package all; then
+# 3. rish (Shizuku) lives in scratch; it is part of core
+if want_package core || want_package all; then
     if [ ! -f "$SCRATCH/rish" ]; then
         for rish_src in "$WS/rea-android-ultimate/rish" "$WS/rish"; do
             if [ -f "$rish_src" ]; then
@@ -136,27 +138,63 @@ if want_package core || want_package android-tools || want_package all; then
         done
         chmod +x "$SCRATCH/rish" 2>/dev/null || true
     fi
-    
-    # Copy Android tools from repo to scratch
+fi
+
+# 4. Android tools (apktool, jadx, rizin, aapt2) - part of android-tools package
+if want_package android-tools || want_package all; then
     echo "  Copying Android tools to scratch..."
-    cp -a "$ROOT/.harness/apktool.jar" "$SCRATCH/.harness/apktool.jar" 2>/dev/null || true
-    cp -a "$ROOT/.harness/jadx" "$SCRATCH/.harness/jadx" 2>/dev/null || true
-    cp -a "$ROOT/.harness/bin/rizin" "$SCRATCH/.harness/bin/rizin" 2>/dev/null || true
-    cp -a "$ROOT/.harness/bin/aapt2" "$SCRATCH/.harness/bin/aapt2" 2>/dev/null || true
+    mkdir -p "$SCRATCH/.harness/bin"
+    cp -a "$REA_HOME/.harness/apktool.jar" "$SCRATCH/.harness/apktool.jar" 2>/dev/null || true
+    cp -a "$REA_HOME/.harness/jadx" "$SCRATCH/.harness/jadx" 2>/dev/null || true
+    cp -a "$REA_HOME/.harness/bin/rizin" "$SCRATCH/.harness/bin/rizin" 2>/dev/null || true
+    cp -a "$REA_HOME/.harness/bin/aapt2" "$SCRATCH/.harness/bin/aapt2" 2>/dev/null || true
     chmod +x "$SCRATCH/.harness/bin/aapt2" 2>/dev/null || true
     chmod +x "$SCRATCH/.harness/bin/rizin" 2>/dev/null || true
 
-    # The Termux jadx wrapper points at a jar that is not present. Replace it
-    # with a small wrapper around the bundled jadx jar.
+    # The jadx wrapper uses the bundled jadx jar
     cat > "$SCRATCH/.harness/bin/jadx" <<'JADXEOF'
 #!/bin/sh
-JAVA_HOME="${JAVA_HOME:-/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/.harness/lib/jvm/java-17-openjdk}"
-exec "$JAVA_HOME/bin/java" -jar /data/local/tmp/androidharness/com.androidharness.app/linux/share/java/jadx-1.5.6-all.jar "$@"
+JAVA_HOME="${JAVA_HOME:-$SCRATCH/.harness/lib/jvm/java-17-openjdk}"
+exec "$JAVA_HOME/bin/java" -jar "$SCRATCH/.harness/jadx/lib/jadx-headless-mcp-0.7.1-all.jar" "$@"
 JADXEOF
     chmod +x "$SCRATCH/.harness/bin/jadx" 2>/dev/null || true
 fi
 
-# ... [rest of setup unchanged] ...
+# Extract optional package tarballs if requested and not already extracted
+mkdir -p "$SCRATCH_ALT"
+# Ghidra tarball
+if want_package ghidra || want_package all; then
+    if [ ! -d "$SCRATCH/ghidra/ghidra_11.0_DEV" ] && [ -f "$WS/ghidra/ghidra-arm64.tar.gz" ]; then
+        echo "  Extracting Ghidra tarball..."
+        tar xzf "$WS/ghidra/ghidra-arm64.tar.gz" -C "$SCRATCH/ghidra/" 2>/dev/null || true
+        # Copy Ghidra fontconfig
+        if [ -f "$WS/ghidra/fontconfig/fonts.conf" ]; then
+            mkdir -p "$SCRATCH/ghidra/fontconfig"
+            cp -a "$WS/ghidra/fontconfig/fonts.conf" "$SCRATCH/ghidra/fontconfig/fonts.conf" 2>/dev/null || true
+        fi
+    fi
+fi
+# Fission tarball
+if want_package fission || want_package all; then
+    if [ ! -d "$SCRATCH_ALT/fission-aarch64-linux-android" ] && [ -f "$WS/fission-aarch64-linux-android.tar.gz" ]; then
+        echo "  Extracting Fission tarball..."
+        tar xzf "$WS/fission-aarch64-linux-android.tar.gz" -C "$SCRATCH_ALT/" 2>/dev/null || true
+    fi
+fi
+# Kuna tarball
+if want_package kuna || want_package all; then
+    if [ ! -d "$SCRATCH_ALT/kuna-v1.1019-linux-arm64" ] && [ -f "$WS/kuna-linux-arm64.tar.gz" ]; then
+        echo "  Extracting Kuna tarball..."
+        tar xzf "$WS/kuna-linux-arm64.tar.gz" -C "$SCRATCH_ALT/" 2>/dev/null || true
+    fi
+fi
+# Zword tarball
+if want_package zword || want_package all; then
+    if [ ! -d "$SCRATCH_ALT/zword-v0.2.2-aarch64-unknown-linux-gnu" ] && [ -f "$WS/zword-aarch64-unknown-linux-gnu.tar.gz" ]; then
+        echo "  Extracting Zword tarball..."
+        tar xzf "$WS/zword-aarch64-unknown-linux-gnu.tar.gz" -C "$SCRATCH_ALT/" 2>/dev/null || true
+    fi
+fi
 
 # 7. REA skill + client registration
 echo "[7/7] Installing REA skill..."

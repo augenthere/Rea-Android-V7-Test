@@ -190,9 +190,9 @@ PYEOF
 package_check "core" "test -f '$REPO/scripts/rea.mjs' && test -d '$REPO/dist'"
 package_check "android-tools" "test -f '$SCRATCH/.harness/apktool.jar' && test -x '$SCRATCH/.harness/bin/rizin'"
 package_check "ghidra" "test -x '$SCRATCH/ghidra/ghidra_11.0_DEV/support/analyzeHeadless'"
-package_check "fission" "test -x '$SCRATCH_ALT/fission-android/fission-aarch64-linux-android/bin/fission_cli'"
-package_check "kuna" "test -f '$SCRATCH_ALT/kuna/kuna-v1.1019-linux-arm64/kuna' || test -f '$SCRATCH_ALT/kuna/kuna-v1.1019-linux-arm64/bin/kuna'"
-package_check "zword" "test -x '$SCRATCH_ALT/zword/zword-v0.2.2-aarch64-unknown-linux-gnu/zword' || test -x '$SCRATCH_ALT/zword/zword-v0.2.2-aarch64-unknown-linux-gnu/bin/zword'"
+package_check "fission" "test -x '$SCRATCH_ALT/fission-aarch64-linux-android/bin/fission_cli'"
+package_check "kuna" "test -f '$SCRATCH_ALT/kuna-v1.1019-linux-arm64/kuna' || test -f '$SCRATCH_ALT/kuna-v1.1019-linux-arm64/bin/kuna'"
+package_check "zword" "test -x '$SCRATCH_ALT/zword-v0.2.2-aarch64-unknown-linux-gnu/zword' || test -x '$SCRATCH_ALT/zword-v0.2.2-aarch64-unknown-linux-gnu/bin/zword'"
 
 # ── Output ──
 if [[ $JSON_MODE -eq 1 ]]; then
