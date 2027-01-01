@@ -22,7 +22,8 @@ elif [ -d "$WS/.harness" ]; then
 else
     REA_TOOLS="${REA_TOOLS:-$REA_HOME/.harness}"
 fi
-REA_TMP="${REA_TMP:-/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port}"
+# Use the shell-accessible scratch path (not app-UID path)
+REA_TMP="/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port"
 SCRATCH="$REA_TMP"
 SCRATCH_ALT="${REA_SCRATCH_ALT:-/data/local/tmp/androidharness-scratch}"
 HARNESS_LIB="$SCRATCH/.harness/lib"
