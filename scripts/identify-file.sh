@@ -265,8 +265,8 @@ cache_store() {
     python3 "$ROOT/analysis-cache.py" store "$target" "$outdir" >/dev/null 2>&1 || true
 }
 
-# ── Run best tool with auto-fallback ──
-run_best_tool_with_fallback() {
+# ── Run best tool (priority order, no fallback) ──
+select_and_run_best_tool() {
     local target="$1"; local file_type="$2"; local outdir="$3"
     local recommendations
     recommendations=$(recommend_tools "$file_type")
@@ -290,13 +290,16 @@ run_best_tool_with_fallback() {
         esac
 
         if [[ "$status" == "installed" && "$deps" == "ok" ]]; then
-            best_available="$tool"
-            json_arr_append "installed" "$tool"
-        else
-            missing_tools+=("$tool")
-            json_arr_append "missing" "$tool"
-        fi
-    done
+	            # Priority order: ghidra > fission > kuna > zword > rizin (first match wins)
+	            if [[ -z "$best_available" ]]; then
+	                best_available="$tool"
+	            fi
+	            json_arr_append "installed" "$tool"
+	        else
+	            missing_tools+=("$tool")
+	            json_arr_append "missing" "$tool"
+	        fi
+	    done
 
     json_str_set "best_tool" "$best_available"
 
@@ -311,58 +314,66 @@ run_best_tool_with_fallback() {
         fi
 
         local tool_out=""
+        local tool_err=""
+        local rc=0
         case "$tool" in
             ghidra)
                 tool_out="${outdir}/${target%.*}_decompiled.txt"
-                bash "$ROOT/ghidra-decompile.sh" "$target" "$tool_out" 2>&1 || true
+                bash "$ROOT/ghidra-decompile.sh" "$target" "$tool_out" 2>>"$outdir/err.log" || rc=$?
                 ;;
             fission)
                 tool_out="${outdir}/${target%.*}_fission.txt"
+                tool_err="$outdir/fission.err"
                 source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh 2>/dev/null || true
-                export FISSION_HOME="$SCRATCH/fission-android/fission-aarch64-linux-android"
+                export FISSION_HOME="$SCRATCH/fission-aarch64-linux-android"
                 export FISSION_RESOURCE_ROOT="$FISSION_HOME/share/fission"
-                "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" decomp "$target" > "$tool_out" 2>&1 || true
+                "$FISSION_HOME/bin/fission_cli" --resource-root "$FISSION_RESOURCE_ROOT" decomp "$target" > "$tool_out" 2>"$tool_err" || rc=$?
                 ;;
             kuna)
                 tool_out="${outdir}/${target%.*}_kuna.txt"
-                bash "$ROOT/kuna-decompile.sh" "$target" > "$tool_out" 2>&1 || true
+                tool_err="$outdir/kuna.err"
+                bash "$ROOT/kuna-decompile.sh" "$target" > "$tool_out" 2>"$tool_err" || rc=$?
                 ;;
             zword)
                 tool_out="${outdir}/${target%.*}_zword.txt"
-                bash "$ROOT/zword-decompile.sh" "$target" > "$tool_out" 2>&1 || true
+                tool_err="$outdir/zword.err"
+                bash "$ROOT/zword-decompile.sh" "$target" > "$tool_out" 2>"$tool_err" || rc=$?
                 ;;
             rizin)
                 tool_out="${outdir}/${target%.*}_rizin.txt"
-                command -v rizin >/dev/null 2>&1 && rizin -q -i "$target" > "$tool_out" 2>&1 || true
+                tool_err="$outdir/rizin.err"
+                command -v rizin >/dev/null 2>&1 && rizin -q -i "$target" > "$tool_out" 2>"$tool_err" || rc=$?
                 ;;
             jadx)
                 tool_out="${outdir}/jadx"
-                java -jar "$WS/.harness/jadx/lib/jadx-headless-mcp-0.7.1-all.jar" -d "$tool_out" "$target" 2>&1 || true
+                java -jar "$WS/.harness/jadx/lib/jadx-headless-mcp-0.7.1-all.jar" -d "$tool_out" "$target" 2>>"$outdir/err.log" || rc=$?
                 ;;
             apktool)
                 tool_out="${outdir}/apktool"
-                java -jar "$WS/.harness/apktool.jar" d "$target" -o "$tool_out" 2>&1 || true
+                java -jar "$WS/.harness/apktool.jar" d "$target" -o "$tool_out" 2>>"$outdir/err.log" || rc=$?
                 ;;
             aapt2)
                 tool_out="${outdir}/${target%.*}_aapt2.txt"
-                aapt2 dump badging "$target" > "$tool_out" 2>&1 || true
+                tool_err="$outdir/aapt2.err"
+                aapt2 dump badging "$target" > "$tool_out" 2>"$tool_err" || rc=$?
                 ;;
         esac
 
         if [[ -n "$tool_out" ]] && [[ -e "$tool_out" ]]; then
             local out_size
             out_size=$(wc -c < "$tool_out" 2>/dev/null || echo 0)
-            if [[ "$out_size" -gt 0 ]]; then
+            # rc != 0 means the tool failed even if output file exists
+            if [[ "$rc" -eq 0 && "$out_size" -gt 0 ]]; then
                 ran_tool="$tool"
                 ran_output="$tool_out"
                 json_str_set "ran_tool" "$tool"
                 json_str_set "output_dir" "$outdir"
                 if [[ $JSON_MODE -eq 0 ]]; then
-                    echo -e "${C_GREEN}[SUCCESS]${C_RESET} $tool produced output ($out_size bytes)"
+                    echo -e "${C_GREEN}[SUCCESS]${C_RESET} $tool produced output ($out_size bytes, exit 0)"
                 fi
             else
                 if [[ $JSON_MODE -eq 0 ]]; then
-                    echo -e "${C_RED}[ERROR]${C_RESET} $tool produced no output. Automatic fallback is disabled."
+                    echo -e "${C_RED}[ERROR]${C_RESET} $tool produced no output."
                 fi
                 json_str_set "exit_code" "1"
                 json_str_set "error" "selected_tool_failed"
@@ -370,7 +381,7 @@ run_best_tool_with_fallback() {
             fi
         else
             if [[ $JSON_MODE -eq 0 ]]; then
-                echo -e "${C_RED}[ERROR]${C_RESET} $tool failed. Automatic fallback is disabled."
+                echo -e "${C_RED}[ERROR]${C_RESET} $tool failed."
             fi
             json_str_set "exit_code" "1"
             json_str_set "error" "selected_tool_failed"
@@ -493,7 +504,7 @@ main() {
     json_str_set "resumed" "false"
 
     # ── Run tool selection + execution ──
-    if ! run_best_tool_with_fallback "$TARGET" "$ftype" "$outdir"; then
+    if ! select_and_run_best_tool "$TARGET" "$ftype" "$outdir"; then
         # Tool run failed or none available
         json_str_set "output_dir" "$outdir"
         if [[ $JSON_MODE -eq 1 ]]; then emit_json; fi

@@ -2,7 +2,7 @@
 # REA Android V7 — Unified launcher (standalone, no REA source changes)
 # Usage: bash rea7.sh <command> [args]
 # Chains REA + Ghidra + rizin + extras as needed
-# Features: auto-fallback, cache, smart naming, deps checker, remote fallback,
+# Features: best-tool selection, cache, smart naming, deps checker, remote fallback,
 #           resume markers, JSON mode, batch intelligence, status reporter
 set -euo pipefail
 
@@ -168,10 +168,16 @@ case "$cmd" in
                 ;;
             ghidra|fission|kuna|zword|rizin)
                 echo "[1/3] Native decompilation with $BEST..."
-                bash "$ROOT/full-analysis.sh" "$TARGET" "$OUTDIR" 2>/dev/null || true
+                if ! bash "$ROOT/full-analysis.sh" "$TARGET" "$OUTDIR" 2>/dev/null; then
+                    echo -e "${C_RED}[ERROR]${C_RESET} full-analysis.sh failed for $TARGET"
+                    exit 1
+                fi
                 ;;
             *)
-                bash "$ROOT/full-analysis.sh" "$TARGET" "$OUTDIR" 2>/dev/null || true
+                if ! bash "$ROOT/full-analysis.sh" "$TARGET" "$OUTDIR" 2>/dev/null; then
+                    echo -e "${C_RED}[ERROR]${C_RESET} full-analysis.sh failed for $TARGET"
+                    exit 1
+                fi
                 ;;
         esac
 
