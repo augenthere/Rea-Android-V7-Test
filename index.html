@@ -3,15 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>REA Android V7 — Landing Page</title>
+<title>REA Android V7 – Reverse engineering on your phone</title>
+<meta name="description" content="Analyze APKs and native binaries on your Android phone, fully offline, with 6 decompilers.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="REA Android V7 – Reverse engineering on your phone">
+<meta property="og:description" content="Analyze APKs and native binaries on your Android phone, fully offline, with 6 decompilers.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#030504">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%23a9b8ff'/%3E%3Cstop offset='.6' stop-color='%23ff8fd0'/%3E%3Cstop offset='1' stop-color='%234ade80'/%3E%3C/linearGradient%3E%3Crect width='64' height='64' rx='16' fill='%23030504'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial' font-weight='900' font-size='32' fill='url(%23g)'%3EV7%3C/text%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#05080f;--bg-elev:#0b1020;--surface:#101625;--surface2:#171f35;
+  --bg:#030504;--bg-elev:#070a09;--surface:#0c100f;--surface2:#121816;
   --border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.16);
-  --text:#f7f9ff;--text2:#d7def5;--muted:#9aa6c7;--accent:#8b5cf6;
-  --accent-light:#b79cff;--pink:#ff7eb6;--green:#4ade80;--red:#fb7185;
-  --orange:#fb923c;--teal:#5eead4;--shadow:0 24px 80px rgba(0,0,0,.45);
-  --shadow-soft:0 10px 34px rgba(0,0,0,.24);--glow:0 0 70px rgba(139,92,246,.22);
+  --text:#f7f9ff;--text2:#d7def5;--muted:#9aa6c7;--accent:#a58cf0;
+  --accent-light:#a9b8ff;--pink:#ff8fd0;--green:#4ade80;--red:#ff6b85;
+  --orange:#4ade80;--teal:#4ade80;--shadow:0 24px 80px rgba(0,0,0,.45);
+  --shadow-soft:0 10px 34px rgba(0,0,0,.24);--glow:0 0 70px rgba(165,140,240,.22);
   --radius:22px;--radius-sm:14px;--radius-xs:10px;
   --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;
   --space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;
@@ -22,52 +29,52 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{width:100%;max-width:100vw;overflow-x:hidden;scroll-behavior:smooth;min-height:100%}
 body{position:relative;width:100%;max-width:100vw;min-height:100%;color:var(--text);font-family:var(--font);line-height:1.65;overflow-x:hidden;
-  background-color:#0a0e14;
+  background-color:#050706;
   background-image:
-    radial-gradient(circle 380px at 25% 300px,rgba(139,92,246,.50),transparent 70%),
-    radial-gradient(circle 340px at 88% 800px,rgba(244,114,182,.38),transparent 70%),
-    radial-gradient(circle 420px at 45% 1300px,rgba(45,212,191,.30),transparent 70%);
+    radial-gradient(circle 380px at 25% 300px,rgba(165,140,240,.50),transparent 70%),
+    radial-gradient(circle 340px at 88% 800px,rgba(255,143,208,.38),transparent 70%),
+    radial-gradient(circle 420px at 45% 1300px,rgba(34,197,94,.30),transparent 70%);
   background-size:120% 1600px;
   background-position:0% 0,0% 0,0% 0;
   background-repeat:repeat-y;}
 a{color:var(--accent-light);text-decoration:none;transition:color .22s ease}
 a:hover{color:var(--pink)}
 .container{width:min(1240px,92vw);margin:0 auto}
-nav{position:fixed;top:0;left:0;right:0;z-index:100;backdrop-filter:blur(16px) saturate(1.8);-webkit-backdrop-filter:blur(16px) saturate(1.8);background:rgba(10,14,20,.72);border-bottom:1px solid rgba(255,255,255,.08)}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;backdrop-filter:blur(16px) saturate(1.8);-webkit-backdrop-filter:blur(16px) saturate(1.8);background:rgba(7,9,8,.72);border-bottom:1px solid rgba(255,255,255,.08)}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px;position:relative}
 .logo{font-weight:800;letter-spacing:.3px;font-size:18px}
 .logo span{color:var(--accent-light)}
 .nav-links{display:flex;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap;align-items:center}
 .nav-links a{padding:6px 8px;border-radius:8px}
 .nav-links a:hover{background:rgba(255,255,255,.05)}
-.nav-cta{background:linear-gradient(135deg,var(--accent),var(--pink));color:#fff;padding:9px 15px;border-radius:999px;font-weight:700;font-size:13px;box-shadow:0 8px 24px rgba(139,92,246,.25)}
+.nav-cta{background:linear-gradient(135deg,var(--accent),var(--pink));color:#fff;padding:9px 15px;border-radius:999px;font-weight:700;font-size:13px;box-shadow:0 8px 24px rgba(165,140,240,.25)}
 .menu-btn{display:none;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:8px 11px;font-size:13px;font-weight:700;cursor:pointer}
 @media(max-width:760px){
-  .nav-links{display:none;position:absolute;top:calc(100% + 8px);right:0;width:min(260px,92vw);flex-direction:column;align-items:stretch;gap:6px;padding:10px;background:rgba(10,14,20,.96);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+  .nav-links{display:none;position:absolute;top:calc(100% + 8px);right:0;width:min(260px,92vw);flex-direction:column;align-items:stretch;gap:6px;padding:10px;background:rgba(7,9,8,.96);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
   .nav-links.open{display:flex}
   .nav-links a{padding:9px 10px}
   .menu-btn{display:inline-flex}
 }
 .hero{padding:var(--space-24) 0 var(--space-16);position:relative}
-.hero::before{content:"";position:absolute;top:18%;left:8%;width:44%;height:52%;background:radial-gradient(circle at center,rgba(139,92,246,.22),transparent 65%);filter:blur(20px);pointer-events:none}
+.hero::before{content:"";position:absolute;top:18%;left:8%;width:44%;height:52%;background:radial-gradient(circle at center,rgba(165,140,240,.22),transparent 65%);filter:blur(20px);pointer-events:none}
 .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:var(--space-10);align-items:center;position:relative}
 @media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
-.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--border);border-radius:999px;background:rgba(139,92,246,.12);color:var(--accent-light);font-size:13px;font-weight:700;margin-bottom:var(--space-5)}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--border);border-radius:999px;background:rgba(165,140,240,.12);color:var(--accent-light);font-size:13px;font-weight:700;margin-bottom:var(--space-5)}
 h1{font-size:clamp(46px,7.6vw,94px);line-height:.96;margin-bottom:var(--space-4);letter-spacing:-.05em;font-weight:850}
 h1 .grad{background:linear-gradient(135deg,var(--accent-light),var(--pink),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{color:var(--muted);font-size:clamp(17px,2vw,21px);max-width:66ch;margin-bottom:var(--space-6)}
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:var(--space-6)}
 .btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;border-radius:999px;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);color:var(--text);box-shadow:0 12px 36px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-.btn-primary{background:linear-gradient(135deg,rgba(139,92,246,.55),rgba(244,114,182,.55));color:#fff;border-color:transparent;box-shadow:0 14px 44px rgba(139,92,246,.28),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn-primary{background:linear-gradient(135deg,rgba(165,140,240,.55),rgba(255,143,208,.55));color:#fff;border-color:transparent;box-shadow:0 14px 44px rgba(165,140,240,.28),inset 0 1px 0 rgba(255,255,255,.18)}
 .btn-secondary{background:rgba(255,255,255,.05);color:var(--text)}
-.btn:hover{transform:translateY(-3px);border-color:rgba(139,92,246,.62);box-shadow:0 18px 48px rgba(139,92,246,.20),inset 0 1px 0 rgba(255,255,255,.16)}
+.btn:hover{transform:translateY(-3px);border-color:rgba(165,140,240,.62);box-shadow:0 18px 48px rgba(165,140,240,.20),inset 0 1px 0 rgba(255,255,255,.16)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
 .stat{background:rgba(255,255,255,.045);border:1px solid var(--border);border-radius:16px;padding:16px;backdrop-filter:blur(10px)}
 .stat strong{display:block;font-size:27px;font-weight:850}
 .stat span{color:var(--muted);font-size:12px}
-.terminal{background:rgba(8,11,18,.92);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);position:relative;contain:layout style paint}
-.terminal::after{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:conic-gradient(from var(--angle,0deg),rgba(139,92,246,.85),rgba(255,126,182,.65),rgba(94,234,212,.55),rgba(139,92,246,.85));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:spin 9s linear infinite;pointer-events:none}
+.terminal{background:rgba(6,8,7,.92);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);position:relative;contain:layout style paint}
+.terminal::after{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:conic-gradient(from var(--angle,0deg),rgba(165,140,240,.85),rgba(255,143,208,.65),rgba(74,222,128,.55),rgba(165,140,240,.85));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:spin 9s linear infinite;pointer-events:none}
 @property --angle{syntax:"<angle>";initial-value:0deg;inherits:false}
 @keyframes spin{to{--angle:360deg}}
 .term-bar{display:flex;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.03)}
@@ -89,28 +96,28 @@ h1 .grad{background:linear-gradient(135deg,var(--accent-light),var(--pink),var(-
 .card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--border);border-radius:22px;padding:24px;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;contain:layout style paint;position:relative;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.06),transparent 45%);pointer-events:none}
 .card::after{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);pointer-events:none}
-.card:hover{transform:translateY(-6px);border-color:rgba(139,92,246,.58);box-shadow:0 28px 70px rgba(139,92,246,.16)}
-.icon{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:rgba(139,92,246,.14);color:var(--accent-light);font-size:23px;margin-bottom:16px}
+.card:hover{transform:translateY(-6px);border-color:rgba(165,140,240,.58);box-shadow:0 28px 70px rgba(165,140,240,.16)}
+.icon{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:rgba(165,140,240,.14);color:var(--accent-light);font-size:23px;margin-bottom:16px}
 .card h3{margin-bottom:8px;font-size:19px}
 .card p{color:var(--muted);font-size:14px}
 .decomp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 @media(max-width:900px){.decomp-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.decomp-grid{grid-template-columns:1fr}}
 .decomp{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:18px;padding:20px;transition:border-color .2s ease,transform .2s ease}
-.decomp:hover{border-color:rgba(139,92,246,.48);transform:translateY(-4px)}
+.decomp:hover{border-color:rgba(165,140,240,.48);transform:translateY(-4px)}
 .decomp strong{display:block;margin-bottom:5px;font-size:17px}
 .decomp span{color:var(--muted);font-size:13px}
 .packages{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 @media(max-width:900px){.packages{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.packages{grid-template-columns:1fr}}
 .pkg{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:18px;padding:18px;transition:border-color .2s ease,transform .2s ease}
-.pkg:hover{border-color:rgba(139,92,246,.48);transform:translateY(-4px)}
+.pkg:hover{border-color:rgba(165,140,240,.48);transform:translateY(-4px)}
 .pkg strong{display:block;font-size:18px}
 .pkg .size{color:var(--accent-light);font-weight:800;margin:5px 0 8px;font-size:16px}
 .pkg p{color:var(--muted);font-size:13px}
 .steps{counter-reset:step}
 .step{display:flex;gap:18px;margin:20px 0;padding:18px;border-radius:18px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.055)}
-.step-num{flex:0 0 42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(255,126,182,.35));color:#fff;font-weight:800;font-size:16px;box-shadow:0 0 24px rgba(139,92,246,.30)}
+.step-num{flex:0 0 42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,rgba(165,140,240,.35),rgba(255,143,208,.35));color:#fff;font-weight:800;font-size:16px;box-shadow:0 0 24px rgba(165,140,240,.30)}
 .step-body strong{display:block;font-size:17px;margin-bottom:5px}
 .step-body p{color:var(--muted);font-size:14px;margin-bottom:10px}
 .step-body code{display:block;background:rgba(0,0,0,.38);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-family:var(--mono);font-size:12px;color:#d7def5;overflow:auto}
@@ -128,12 +135,12 @@ tr:last-child td{border-bottom:0}
 .requirements{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
 @media(max-width:700px){.requirements{grid-template-columns:1fr}}
 .req{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:20px;padding:20px;transition:border-color .2s ease,transform .2s ease}
-.req:hover{border-color:rgba(139,92,246,.48);transform:translateY(-4px)}
+.req:hover{border-color:rgba(165,140,240,.48);transform:translateY(-4px)}
 .req h3{margin-bottom:8px;font-size:18px}
 .req p{color:var(--muted);font-size:14px}
 .cta{padding:var(--space-24) 0;text-align:center}
-.cta-box{position:relative;background:linear-gradient(135deg,rgba(139,92,246,.26),rgba(244,114,182,.20));border:1px solid rgba(139,92,246,.45);border-radius:32px;padding:64px 24px;box-shadow:0 0 90px rgba(139,92,246,.28),inset 0 1px 0 rgba(255,255,255,.12)}
-.cta-box::after{content:"";position:absolute;inset:-1px;border-radius:32px;padding:1px;background:conic-gradient(from var(--angle,0deg),rgba(139,92,246,.9),rgba(255,126,182,.7),rgba(94,234,212,.6),rgba(139,92,246,.9));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:spin 11s linear infinite;pointer-events:none}
+.cta-box{position:relative;background:linear-gradient(135deg,rgba(165,140,240,.26),rgba(255,143,208,.20));border:1px solid rgba(165,140,240,.45);border-radius:32px;padding:64px 24px;box-shadow:0 0 90px rgba(165,140,240,.28),inset 0 1px 0 rgba(255,255,255,.12)}
+.cta-box::after{content:"";position:absolute;inset:-1px;border-radius:32px;padding:1px;background:conic-gradient(from var(--angle,0deg),rgba(165,140,240,.9),rgba(255,143,208,.7),rgba(74,222,128,.6),rgba(165,140,240,.9));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:spin 11s linear infinite;pointer-events:none}
 .cta-box h2{margin-bottom:12px}
 .cta-box p{color:var(--muted);max-width:64ch;margin:0 auto 28px}
 footer{padding:38px 0;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
@@ -141,26 +148,26 @@ footer{padding:38px 0;color:var(--muted);font-size:13px;border-top:1px solid var
 </style>
 <style>
 html{scroll-padding-top:76px;overflow-x:clip}
-body{background:#05080f;overflow-x:clip}
+body{background:#030504;overflow-x:clip}
 .aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .aurora i{position:absolute;width:110vmax;height:80vmax;border-radius:50%;will-change:transform;animation:drift 18s ease-in-out infinite alternate}
-.aurora i:nth-child(1){left:-45vmax;top:-35vmax;background:radial-gradient(closest-side,rgba(139,92,246,.62),rgba(139,92,246,.22) 55%,transparent)}
-.aurora i:nth-child(2){right:-55vmax;top:-10vmax;background:radial-gradient(closest-side,rgba(236,72,153,.42),rgba(236,72,153,.14) 55%,transparent);animation-duration:23s;animation-delay:-8s}
-.aurora i:nth-child(3){left:-30vmax;bottom:-45vmax;background:radial-gradient(closest-side,rgba(45,212,191,.40),rgba(45,212,191,.13) 55%,transparent);animation-duration:27s;animation-delay:-14s}
-.aurora i:nth-child(4){right:-30vmax;bottom:-40vmax;background:radial-gradient(closest-side,rgba(59,130,246,.42),rgba(59,130,246,.13) 55%,transparent);animation-duration:21s;animation-delay:-4s}
-.aurora i:nth-child(5){left:5vw;top:-12vmax;width:90vw;height:38vmax;background:radial-gradient(closest-side,rgba(94,234,212,.30),rgba(167,139,250,.16) 55%,transparent);animation-duration:14s}
+.aurora i:nth-child(1){left:-45vmax;top:-35vmax;background:radial-gradient(closest-side,rgba(165,140,240,.62),rgba(165,140,240,.22) 55%,transparent)}
+.aurora i:nth-child(2){right:-55vmax;top:-10vmax;background:radial-gradient(closest-side,rgba(255,107,133,.42),rgba(255,107,133,.14) 55%,transparent);animation-duration:23s;animation-delay:-8s}
+.aurora i:nth-child(3){left:-30vmax;bottom:-45vmax;background:radial-gradient(closest-side,rgba(34,197,94,.40),rgba(34,197,94,.13) 55%,transparent);animation-duration:27s;animation-delay:-14s}
+.aurora i:nth-child(4){right:-30vmax;bottom:-40vmax;background:radial-gradient(closest-side,rgba(124,150,255,.42),rgba(124,150,255,.13) 55%,transparent);animation-duration:21s;animation-delay:-4s}
+.aurora i:nth-child(5){left:5vw;top:-12vmax;width:90vw;height:38vmax;background:radial-gradient(closest-side,rgba(74,222,128,.30),rgba(169,184,255,.16) 55%,transparent);animation-duration:14s}
 @keyframes drift{0%{transform:translate3d(0,0,0) rotate(-14deg) scale(1)}50%{transform:translate3d(12vw,9vh,0) rotate(8deg) scale(1.18)}100%{transform:translate3d(-7vw,16vh,0) rotate(22deg) scale(.92)}}
 .hero::before{display:none}
-.section:nth-of-type(odd){background:linear-gradient(180deg,transparent,rgba(5,8,15,.35),transparent)}
+.section:nth-of-type(odd){background:linear-gradient(180deg,transparent,rgba(3,5,4,.35),transparent)}
 .hero-grid>*{min-width:0}
-h1 .grad{background-image:linear-gradient(100deg,#b79cff,#ff7eb6,#5eead4,#b79cff);background-size:300% 100%;animation:flow 9s linear infinite}
+h1 .grad{background-image:linear-gradient(100deg,#a9b8ff,#ff8fd0,#4ade80,#a9b8ff);background-size:300% 100%;animation:flow 9s linear infinite}
 @keyframes flow{to{background-position:-300% 0}}
-.terminal{contain:layout style;box-shadow:var(--shadow),0 0 100px -20px rgba(139,92,246,.55)}
+.terminal{contain:layout style;box-shadow:var(--shadow),0 0 100px -20px rgba(165,140,240,.55)}
 .terminal::after{inset:0;animation-duration:6s}
-.card,.decomp,.pkg,.req,.step,.agent,.stat,.table-wrap{background-color:rgba(10,14,26,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 40px -24px #000}
+.card,.decomp,.pkg,.req,.step,.agent,.stat,.table-wrap{background-color:rgba(8,11,10,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 40px -24px #000}
 .step-body{min-width:0;flex:1}
 .step-body .copy-btn{margin-top:10px}
-@media(max-width:900px){.menu-btn{display:inline-flex;margin-left:auto}.nav-links{display:none;position:absolute;top:calc(100% + 8px);right:0;width:min(260px,92vw);flex-direction:column;align-items:stretch;padding:10px;background:rgba(10,14,20,.97);border:1px solid var(--border);border-radius:14px}.nav-links.open{display:flex}}
+@media(max-width:900px){.menu-btn{display:inline-flex;margin-left:auto}.nav-links{display:none;position:absolute;top:calc(100% + 8px);right:0;width:min(260px,92vw);flex-direction:column;align-items:stretch;padding:10px;background:rgba(7,9,8,.97);border:1px solid var(--border);border-radius:14px}.nav-links.open{display:flex}}
 @media(prefers-reduced-motion:reduce){.aurora i,h1 .grad{animation:none!important}}
 </style>
 <style>
@@ -170,9 +177,9 @@ nav,.btn,.card,.decomp,.pkg,.req,.step,.agent,.stat,.cta-box,.copy-btn,.badge,.m
 background-color:rgba(255,255,255,.035);
 backdrop-filter:blur(12px) saturate(2) brightness(1.08);-webkit-backdrop-filter:blur(12px) saturate(2) brightness(1.08);
 box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.5),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.28),inset 0 0 18px rgba(255,255,255,.07),0 18px 40px -20px rgba(0,0,0,.75)}
-nav{background:rgba(14,18,34,.42)}
+nav{background:rgba(12,15,16,.42)}
 .btn,.copy-btn{border-radius:999px;position:relative;overflow:hidden;border-color:rgba(255,255,255,.1)}
-.btn-primary,.nav-cta{background:linear-gradient(135deg,rgba(139,92,246,.6),rgba(244,114,182,.5));box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.75),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.4),inset 0 0 16px rgba(255,255,255,.2),0 14px 40px -12px rgba(192,80,230,.8)}
+.btn-primary,.nav-cta{background:linear-gradient(135deg,rgba(165,140,240,.6),rgba(255,143,208,.5));box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.75),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.4),inset 0 0 16px rgba(255,255,255,.2),0 14px 40px -12px rgba(190,120,240,.8)}
 .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-110%);transition:transform .7s}
 .btn:hover::after,.btn:active::after{transform:translateX(110%)}
 .btn:active{transform:scale(.96)}
@@ -181,16 +188,16 @@ nav{background:rgba(14,18,34,.42)}
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 nav{backdrop-filter:blur(12px) saturate(1.8)!important;-webkit-backdrop-filter:blur(12px) saturate(1.8)!important}
 .card,.decomp,.pkg,.req,.step,.agent,.stat,.table-wrap,.cta-box,.badge,.btn-secondary,.copy-btn{background-image:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 45%,rgba(255,255,255,.045))}
-.cta-box{background-image:linear-gradient(135deg,rgba(139,92,246,.26),rgba(244,114,182,.2))}
+.cta-box{background-image:linear-gradient(135deg,rgba(165,140,240,.26),rgba(255,143,208,.2))}
 .aurora{contain:strict}
 .paused,.paused::after{animation-play-state:paused!important}
 @media(max-width:760px){.aurora i:nth-child(5){display:none}}
 </style>
 <style>
 nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:none}
-nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(14,18,34,.42);backdrop-filter:blur(12px) saturate(1.8)!important;-webkit-backdrop-filter:blur(12px) saturate(1.8)!important}
+nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(12,15,16,.42);backdrop-filter:blur(12px) saturate(1.8)!important;-webkit-backdrop-filter:blur(12px) saturate(1.8)!important}
 @media(max-width:900px){
-.nav-links{top:calc(100% + 10px);border-radius:24px;border:0;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 45%,rgba(255,255,255,.07)),rgba(14,18,34,.55);backdrop-filter:blur(18px) saturate(2)!important;-webkit-backdrop-filter:blur(18px) saturate(2)!important;box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.5),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.28),inset 0 0 18px rgba(255,255,255,.07),0 24px 50px -18px rgba(0,0,0,.8)}
+.nav-links{top:calc(100% + 10px);border-radius:24px;border:0;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 45%,rgba(255,255,255,.07)),rgba(12,15,16,.55);backdrop-filter:blur(18px) saturate(2)!important;-webkit-backdrop-filter:blur(18px) saturate(2)!important;box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.5),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.28),inset 0 0 18px rgba(255,255,255,.07),0 24px 50px -18px rgba(0,0,0,.8)}
 .nav-links a{color:var(--text);border-radius:999px;padding:11px 16px}
 .nav-links a:hover,.nav-links a:active{background:rgba(255,255,255,.12)}
 .nav-links.open{animation:pop .22s ease-out;transform-origin:top right}
@@ -202,8 +209,135 @@ nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inheri
 <style>.stats{grid-template-columns:repeat(3,1fr)}</style>
 <style>h1 .grad{padding:0 .1em .12em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}</style>
 <style>.aurora{top:-25vh;bottom:-25vh;transform:translateZ(0)}.logo{white-space:nowrap}@media(max-width:420px){.nav-inner{gap:8px;padding-left:16px;padding-right:10px}.logo{font-size:16px}.menu-btn,.nav-cta{padding-left:12px;padding-right:12px}}</style>
+<style>
+.intro{--e:cubic-bezier(.65,0,.15,1);--o:cubic-bezier(.16,1,.3,1);position:fixed;inset:0;z-index:999;display:grid;place-content:center;justify-items:center;overflow:hidden;background:#030504;cursor:pointer;animation:out 1.2s var(--e) 5.4s forwards}
+.intro::before,.intro::after{content:"";position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(165,140,240,.42),rgba(255,107,133,.14) 45%,transparent 75%);animation:breathe 6.4s ease-in-out both}
+.intro::after{width:90vmin;height:90vmin;margin:-45vmin;background:none;border:1px solid rgba(190,170,255,.6);box-shadow:0 0 60px rgba(165,140,240,.5),inset 0 0 60px rgba(74,222,128,.3);animation:ring 2.4s var(--o) 3.2s both}
+.year{position:relative;z-index:1;width:2.48em;height:1.2em;font-size:clamp(84px,27vw,220px);font-weight:800;line-height:1.2}
+.year span{position:absolute;top:0;width:.72em;margin-left:-.05em;text-align:center;background:linear-gradient(160deg,#fff 12%,#c3b8ff 38%,#ff8fd0 68%,#4ade80);-webkit-background-clip:text;background-clip:text;color:transparent;animation:in 1.3s var(--o) both}
+.year .a{left:0;animation:in 1.3s var(--o) .2s both,leave 1.3s var(--e) 1.9s forwards}
+.year .b{left:.62em;animation:in 1.3s var(--o) .32s both,leave 1.1s var(--e) 1.85s forwards}
+.year .c{left:1.24em;animation:in 1.3s var(--o) .44s both,leave 1.1s var(--e) 2s forwards}
+.year .seven{left:1.86em;animation:in 1.3s var(--o) .56s both,glide 1.7s var(--e) 2.1s forwards}
+.year .v{left:.62em;animation:vee 1.7s var(--o) 2.6s both}
+.intro p{position:relative;z-index:1;margin:8px 24px 0;text-align:center;color:#e4e9fa;font-weight:500;font-size:16px;letter-spacing:.08em;animation:in 1.4s var(--o) 3.7s both}
+@keyframes in{from{opacity:0;transform:translateY(.28em) scale(.94)}}
+@keyframes leave{to{opacity:0;transform:translateX(-.35em) scale(.8);filter:blur(10px)}}
+@keyframes glide{to{transform:translateX(-.62em)}}
+@keyframes vee{from{opacity:0;transform:translateX(-.5em) scale(.8);filter:blur(12px)}}
+@keyframes breathe{from{opacity:0;transform:scale(.6)}50%{opacity:1}to{opacity:.8;transform:scale(1.15)}}
+@keyframes ring{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
+@keyframes out{to{opacity:0;transform:scale(1.08);visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.intro{display:none}}
+</style>
+<style>.v7t{font-weight:800;white-space:nowrap}.v7t span,.v7fly{background:linear-gradient(160deg,#fff 12%,#c3b8ff 38%,#ff8fd0 68%,#4ade80);-webkit-background-clip:text;background-clip:text;color:transparent}</style>
+<style>
+.intro-on .aurora i,.intro-on .terminal::after,.intro-on h1 .grad{animation-play-state:paused!important}
+.year span,.v7fly{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.intro::after{box-shadow:none}
+@keyframes leave{to{opacity:0;transform:translateX(-.3em) scale(.86)}}
+@keyframes vee{from{opacity:0;transform:translateX(-.35em) scale(.9)}}
+</style>
+<style>
+@keyframes leave{to{opacity:0;transform:translateX(-.3em) scale(.88)}}
+@keyframes vee{from{opacity:0;transform:translateX(-.4em) scale(.9)}}
+.year span{will-change:transform,opacity}
+.intro~.aurora i{animation-play-state:paused}
+.v7fly{position:fixed;z-index:1000;pointer-events:none;will-change:transform,opacity;backface-visibility:hidden;background:none;color:inherit}
+.v7fly span{position:absolute;text-align:center;font-weight:800;background:linear-gradient(160deg,#fff 12%,#c3b8ff 38%,#ff8fd0 68%,#4ade80);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+<style>
+.ic{width:24px;height:24px;fill:none;stroke:#c3c8ff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.sm{width:1.1em;height:1.1em;vertical-align:-.17em;margin-right:.45em;stroke:currentColor}
+.icon{display:grid;place-items:center}
+.v7t span:first-child{margin-right:.08em}
+.intro{animation-delay:6.9s}.intro::before{animation-duration:7.8s}.intro::after{animation-delay:4.6s}
+.year .a{animation:in 1.3s var(--o) .2s both,leave 1.3s var(--e) 3.3s forwards}
+.year .b{animation:in 1.3s var(--o) .32s both,leave 1.1s var(--e) 3.25s forwards}
+.year .c{animation:in 1.3s var(--o) .44s both,leave 1.1s var(--e) 3.4s forwards}
+.year .prev{left:1.86em;animation:in 1.3s var(--o) .56s both,rollout 1.1s var(--e) 2s forwards}
+.year .seven{animation:rollin 1.1s var(--e) 2s both,glide 1.7s var(--e) 3.5s forwards}
+.year .v{left:.57em;animation:vee 1.7s var(--o) 4s both}
+.intro p:not(.was){animation-delay:5.1s}
+.intro p.was{position:absolute;left:0;right:0;top:calc(50% + clamp(84px,27vw,220px) * .5);font-size:16px;animation:in 1s var(--o) .6s both,rollout 1s var(--e) 2s forwards}
+@keyframes rollout{to{opacity:0;transform:translateY(-.6em)}}
+@keyframes rollin{from{opacity:0;transform:translateY(.6em)}}
+@keyframes glide{to{transform:translateX(-.59em)}}
+</style>
+<style>.year .v{left:calc(.62em - 2.5px)}@keyframes glide{to{transform:translateX(calc(-.62em + 2.5px))}}.v7t span:first-child{margin-right:0}</style>
+<style>.v7t span:first-child{margin-right:2px}.year{--g:.72em}.year .v{left:calc(.93em - var(--g) / 2)}@keyframes glide{to{transform:translateX(calc(var(--g) / 2 - .93em))}}</style>
+<style>
+.aurora i:nth-child(3){background:radial-gradient(closest-side,rgba(34,197,94,.48),rgba(34,197,94,.15) 55%,transparent)}
+.aurora i:nth-child(5){background:radial-gradient(closest-side,rgba(74,222,128,.32),rgba(169,184,255,.14) 55%,transparent)}
+h1 .grad{background-image:linear-gradient(100deg,#a9b8ff,#c79bf5,#ff8fd0,#4ade80,#a9b8ff)}
+.year span,.v7t span,.v7fly span{background-image:linear-gradient(160deg,#dbe4ff 10%,#a9b8ff 35%,#ff8fd0 68%,#4ade80)}
+</style>
+<style>
+nav{box-shadow:none}
+nav::before{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(115deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 32%,rgba(255,255,255,0) 55%,rgba(255,255,255,.08)),rgba(8,11,10,.55);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 30px -16px rgba(0,0,0,.8)}
+@media(max-width:900px){.nav-links{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(115deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 40%,rgba(255,255,255,.06)),rgba(8,11,10,.88);border:1px solid rgba(255,255,255,.22);box-shadow:0 20px 40px -18px rgba(0,0,0,.85)}}
+</style>
+<style>
+.card,.decomp,.pkg,.req,.step,.agent,.stat,.cta-box,.copy-btn,.badge,.menu-btn,.table-wrap,.btn-secondary{
+background-color:rgba(8,11,10,.35)!important;background-image:linear-gradient(115deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 32%,rgba(255,255,255,0) 55%,rgba(255,255,255,.08))!important;
+border:1px solid rgba(255,255,255,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 30px -16px rgba(0,0,0,.8)!important}
+.btn-primary,.nav-cta{border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 12px 30px -14px rgba(165,140,240,.8);
+background:linear-gradient(115deg,rgba(255,255,255,.28),rgba(255,255,255,0) 45%),linear-gradient(135deg,rgba(165,140,240,.7),rgba(255,143,208,.6))}
+</style>
+<style>
+.card,.decomp,.pkg,.req,.step,.agent,.stat,.cta-box,.badge,.menu-btn,.table-wrap,.btn,.nav-cta,.copy-btn{--bf:initial}
+.card,.decomp,.pkg,.req,.step,.agent,.stat,.cta-box,.badge,.menu-btn,.table-wrap,.btn,.nav-cta,.copy-btn,nav::before,.nav-links{
+background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.05) 50%,rgba(255,255,255,.08))!important;
+border:1px solid rgba(255,255,255,.16)!important;
+box-shadow:inset 1px 1.5px 0 -.5px rgba(255,255,255,.55),inset -1px -1.5px 0 -.5px rgba(255,255,255,.45),inset 0 0 14px 1px rgba(255,255,255,.12),0 14px 32px -18px rgba(0,0,0,.7)!important}
+.card,.decomp,.pkg,.req,.step,.agent,.stat,.cta-box,.badge,.menu-btn,.table-wrap,.btn,.nav-cta,.copy-btn{backdrop-filter:var(--bf,blur(6px) saturate(1.7))!important;-webkit-backdrop-filter:blur(6px) saturate(1.7)!important}
+nav::before{backdrop-filter:var(--navbf,blur(6px) saturate(1.7))!important;-webkit-backdrop-filter:blur(6px) saturate(1.7)!important}
+.card,.decomp,.pkg,.req,.step,.agent,.cta-box,.table-wrap,.stat{border-radius:28px!important}
+.btn-primary,.nav-cta{background:linear-gradient(135deg,rgba(165,140,240,.55),rgba(255,143,208,.48))!important}
+@media(max-width:900px){.nav-links{background:rgba(22,26,28,.88)!important}}
+</style>
+<style>body{background:#020203!important}
+.aurora i:nth-child(1){left:-55vmax;right:auto;top:-15vmax;bottom:auto;width:100vmax;height:70vmax;display:block;background:radial-gradient(closest-side,rgba(169,184,255,0.55),rgba(169,184,255,0.18) 55%,transparent)}
+.aurora i:nth-child(2){right:-55vmax;left:auto;top:-10vmax;bottom:auto;width:100vmax;height:70vmax;display:block;background:radial-gradient(closest-side,rgba(255,143,208,0.5),rgba(255,143,208,0.17) 55%,transparent)}
+.aurora i:nth-child(3){left:-25vmax;right:auto;bottom:-20vmax;top:auto;width:100vmax;height:70vmax;display:block;background:radial-gradient(closest-side,rgba(74,222,128,0.36),rgba(74,222,128,0.12) 55%,transparent)}
+.aurora i:nth-child(4){right:-50vmax;left:auto;bottom:0;top:auto;width:100vmax;height:70vmax;display:block;background:radial-gradient(closest-side,rgba(255,107,133,0.34),rgba(255,107,133,0.11) 55%,transparent)}
+.aurora i:nth-child(5){left:calc(50% - 45vmax);right:auto;top:22%;bottom:auto;width:90vmax;height:45vmax;display:block;background:radial-gradient(closest-side,rgba(165,140,240,0.4),rgba(165,140,240,0.13) 55%,transparent)}
+</style>
+<style>
+.terminal,code,pre,.icon,.step-num{--bf:initial;background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.04) 50%,rgba(255,255,255,.08))!important;
+border:1px solid rgba(255,255,255,.16)!important;
+box-shadow:inset 1px 1.5px 0 -.5px rgba(255,255,255,.55),inset -1px -1.5px 0 -.5px rgba(255,255,255,.45),inset 0 0 14px 1px rgba(255,255,255,.12),0 14px 32px -18px rgba(0,0,0,.7)!important;
+backdrop-filter:var(--bf,blur(6px) saturate(1.7))!important;-webkit-backdrop-filter:blur(6px) saturate(1.7)!important}
+.terminal{border-radius:28px!important}code,pre{border-radius:18px!important}
+th,td,td:first-child,th:first-child,th:nth-child(2),td:nth-child(2){background:transparent!important}
+td:first-child,th:first-child{background:rgba(10,13,14,.8)!important}
+th:nth-child(2),td:nth-child(2){background:rgba(255,255,255,.06)!important}
+</style>
+<style>@media(max-width:900px){.nav-links{--bf:initial;border-radius:28px!important;
+background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.05) 50%,rgba(255,255,255,.08)),rgba(8,10,11,.48)!important;
+backdrop-filter:var(--bf,blur(9px) saturate(1.7))!important;-webkit-backdrop-filter:blur(9px) saturate(1.7)!important}}</style>
+<style>.card,.decomp,.pkg,.req,.step,.agent,.stat,.cta-box,.badge,.table-wrap,.terminal,code,pre,.icon,.step-num,.copy-btn,.menu-btn,.btn-secondary:not(.hero .btn){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.aurora i{animation-duration:30s!important}</style>
+<style>
+.intro canvas{position:absolute;inset:0;width:100%;height:100%}
+.intro .year{animation:push 6.2s cubic-bezier(.2,.6,.2,1) both}
+.intro i.beam,.intro i.flash,.intro i.wave,.intro i.skip{position:absolute;left:50%;top:50%;pointer-events:none;font-style:normal}
+.intro i.beam{width:130vw;height:2px;margin:-1px 0 0 -65vw;background:linear-gradient(90deg,transparent,#a9b8ff 30%,#fff 50%,#ff8fd0 70%,transparent);box-shadow:0 0 18px 3px rgba(165,140,240,.8);animation:beam 1.4s cubic-bezier(.16,1,.3,1) 4.6s both}
+.intro i.flash{width:100vmax;height:100vmax;margin:-50vmax;background:radial-gradient(closest-side,rgba(255,255,255,.55),rgba(165,140,240,.25) 35%,transparent 70%);animation:flash 1.3s ease-out 4.6s both}
+.intro i.wave{width:70vmin;height:70vmin;margin:-35vmin;border-radius:50%;border:2px solid rgba(74,222,128,.7);animation:wave 1.8s cubic-bezier(.16,1,.3,1) 4.78s both}
+.intro i.skip{top:auto;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-size:13px;color:rgba(255,255,255,.5);animation:fadein 1s ease 1s both}
+@keyframes push{from{transform:scale(1.14)}to{transform:scale(1)}}
+@keyframes in{from{opacity:0;transform:perspective(600px) translateY(.4em) rotateX(-85deg)}}
+@keyframes beam{0%{opacity:0;transform:scaleX(0)}25%{opacity:1}100%{opacity:0;transform:scaleX(1)}}
+@keyframes flash{0%{opacity:0;transform:scale(.3)}20%{opacity:1}100%{opacity:0;transform:scale(1.2)}}
+@keyframes wave{0%{opacity:0;transform:scale(.2)}15%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
+@keyframes fadein{from{opacity:0}}
+</style>
+<style>.intro::after{display:none}.year .v,.year .seven{background-image:linear-gradient(105deg,transparent 36%,#fff 46%,#fff 54%,transparent 64%),linear-gradient(160deg,#dbe4ff 10%,#a9b8ff 35%,#ff8fd0 68%,#4ade80);background-size:300% 100%,100% 100%;background-repeat:no-repeat;background-position:100% 0,0 0}.year .v{animation:vee 1.7s var(--o) 4s both,sweep 1.2s ease-in-out 5.3s forwards}.year .seven{animation:rollin 1.1s var(--e) 2s both,glide 1.7s var(--e) 3.5s forwards,sweep 1.2s ease-in-out 5.5s forwards}@keyframes sweep{to{background-position:0 0,0 0}}</style>
+
 </head>
 <body>
+<div class="intro" aria-hidden="true" onclick="this.remove()"><div class="year"><span class="a">2</span><span class="b">0</span><span class="c">2</span><span class="v">V</span><span class="prev">6</span><span class="seven">7</span></div><p class="was">REA Android V6 · 2026</p><p>REA Android V7 has arrived</p></div>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <nav>
   <div class="container nav-inner">
@@ -226,10 +360,10 @@ nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inheri
     <div>
       <div class="badge">Reverse Engineer Anything on Android</div>
       <h1>Full-spectrum RE<br><span class="grad">on your phone</span></h1>
-      <p class="lead">REA Android V7 is a modular reverse engineering toolkit for Android. Analyze APKs, native binaries, security issues, JNI bridges, and evidence bundles — fully offline, with Ghidra, rizin, Fission, Kuna, Zword, and JADX.</p>
+      <p class="lead">REA Android <b class="v7t"><span>V</span><span>7</span></b> is a modular reverse engineering toolkit for Android. Analyze APKs, native binaries, security issues, JNI bridges, and evidence bundles — fully offline, with Ghidra, rizin, Fission, Kuna, Zword, and JADX.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="https://github.com/augenthere/Rea-Android/releases" target="_blank" rel="noopener">Download REA V7</a>
-        <a class="btn btn-secondary" href="https://github.com/augenthere/Rea-Android" target="_blank" rel="noopener">★ Star on GitHub</a>
+        <a class="btn btn-secondary" href="https://github.com/augenthere/Rea-Android" target="_blank" rel="noopener"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 17l-5.400 2.800 1.100-6.100-4.500-4.300 6.100-.8z"/></svg>Star on GitHub</a>
       </div>
       <div class="stats">
         
@@ -241,13 +375,13 @@ nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inheri
     <div class="terminal">
       <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
       <div class="term-body">
-        <div class="term-line"><span class="term-prompt">$</span> source rea-env.sh && bash scripts/rea7.sh analyze app.apk ./output</div>
+        <div class="term-line"><span class="term-prompt">$</span> source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh && bash scripts/rea7.sh analyze app.apk ./output</div>
         <div class="term-line term-out">Full Analysis: app.apk</div>
         <div class="term-line term-out">Package: com.example.app v1.0.0 (code 1)</div>
         <div class="term-line term-out">Classes: 4850, Resources: 2632</div>
         <div class="term-line term-out">Native libs: libfoo.so (arm64-v8a)</div>
         <div class="term-line term-out">Ghidra decompilation: 626 functions → libfoo_decompiled.txt</div>
-        <div class="term-line term-out">✅ Analysis complete → ./output/</div>
+        <div class="term-line term-out">✓ Analysis complete → ./output/</div>
         <div class="term-line"><span class="term-prompt">$</span> bash scripts/rea7.sh scan app.apk</div>
         <div class="term-line term-out">Vuln scan complete: 3 findings</div>
       </div>
@@ -260,16 +394,13 @@ nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inheri
     <h2>What REA Android Does</h2>
     <p class="lead">Full-spectrum reverse engineering on Android: APKs, native binaries, security scanning, evidence bundling, and AI-agent workflows.</p>
     <div class="grid">
-      <div class="card"><div class="icon">📱</div><h3>APK Analysis</h3><p>JADX decompilation, manifest and permissions, resources, class/method inspection, JNI bridge reconstruction.</p></div>
-      <div class="card"><div class="icon">🔧</div><h3>Native Decompilation</h3><p>Ghidra, rizin, Fission, Kuna, and Zword for ELF/SO binaries, PE, Mach-O, and firmware.</p></div>
-      <div class="card"><div class="icon">🛡️</div><h3>Security Scanning</h3><p>CVE-aware library detection, entropy secret scanning, manifest hardening, malware triage, and anti-BLA checks.</p></div>
-      <div class="card"><div class="icon">📊</div><h3>Evidence System</h3><p>Bundle findings into shareable HTML reports combining REA, Ghidra, rizin, and scan results.</p></div>
-      <div class="card"><div class="icon">🌐</div><h3>Web Dashboard</h3><p>Local dashboard at localhost:8080 for browsing results and running tools from the browser.</p></div>
-      <div class="card"><div class="icon">🤖</div><h3>Optional MCP / AI Integration</h3><p>Advanced: tools exposed through MCP for agents that want structured calls; CLI remains primary.</p></div>
-      <div class="card"><div class="icon">🔍</div><h3>Extras Scripts</h3><p>Crypto extraction, vulnerability scanning, call graphs, symbol recovery, batch analysis, diffing, and more.</p></div>
-      <div class="card"><div class="icon">📦</div><h3>Everything Bundled</h3><p>Complete offline toolchain: Ghidra, rizin, JADX, JDKs, aapt2, apktool, and Shizuku support.</p></div>
-      <div class="card"><div class="icon">🧩</div><h3>Modular Installs</h3><p>Download only what you need. Core is small; heavy engines are optional packages.</p></div>
-    </div>
+      <div class="card"><div class="icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 17v-2a3 3 0 016 0v2zM9.5 10.5l1 1.7M14.5 10.5l-1 1.7"/></svg></div><h3>APK Analysis</h3><p>JADX decompilation, manifest and permissions, resources, class/method inspection, JNI bridge reconstruction.</p></div>
+      <div class="card"><div class="icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6zM10 11a2 2 0 014 0v3a2 2 0 01-4 0zM7.500 10l2.500 2M16.500 10L14 12M7.500 16l2.500-2M16.500 16L14 14"/></svg></div><h3>Security Scanning</h3><p>CVE-aware library detection, entropy secret scanning, manifest hardening, malware triage, and anti-BLA checks.</p></div>
+      <div class="card"><div class="icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6v17h12V4h-3M9 3h6v3H9zM9 14l2 2 4-5"/></svg></div><h3>Evidence System</h3><p>Bundle findings into shareable HTML reports combining REA, Ghidra, rizin, and scan results.</p></div>
+      <div class="card"><div class="icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 9h18M6 7h.01M9 7h.01M7 16v-3M11 16v-5M15 16v-2"/></svg></div><h3>Web Dashboard</h3><p>Local dashboard at localhost:8080 for browsing results and running tools from the browser.</p></div>
+      <div class="card"><div class="icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7V4M6 7h12v11H6zM9.500 11.500v1M14.500 11.500v1M9.500 15.500h5M3 11v3M21 11v3M11 3h2"/></svg></div><h3>MCP / AI Integration</h3><p>Tools exposed through MCP so agents can orchestrate reverse engineering workflows.</p></div>
+      <div class="card"><div class="icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM7 9l3 3-3 3M12 15h5"/></svg></div><h3>Extras Scripts</h3><p>Crypto extraction, vulnerability scanning, call graphs, symbol recovery, batch analysis, diffing, and more.</p></div>
+      </div>
   </div>
 </section>
 
@@ -310,26 +441,17 @@ nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inheri
   </div>
 </section>
 
-<section id="architecture" class="section">
+<section id="packages" class="section">
   <div class="container">
-    <h2>Architecture</h2>
-    <p class="lead">A modular toolchain with a shared environment and optional heavy engines.</p>
-    <div class="grid">
-      <div class="card"><div class="icon">⚙️</div><h3>Core Layer</h3><p>CLI commands, scripts, evidence generation, web dashboard, and optional MCP tooling.</p></div>
-      <div class="card"><div class="icon">🧰</div><h3>Toolchain Layer</h3><p>JDKs, rizin, apktool, jadx, aapt2, Ghidra, and optional decompilers.</p></div>
-      <div class="card"><div class="icon">🔐</div><h3>Device Layer</h3><p>AndroidHarness, Shizuku, shared storage, and scratch-space execution.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="security" class="section">
-  <div class="container">
-    <h2>Security & Offline Operation</h2>
-    <p class="lead">Designed for local analysis with no cloud dependency.</p>
-    <div class="grid">
-      <div class="card"><div class="icon">🔒</div><h3>Offline First</h3><p>All tools, libraries, JDKs, and scripts run locally on the device.</p></div>
-      <div class="card"><div class="icon">🛡️</div><h3>Local Evidence</h3><p>Reports and bundles stay on-device unless you choose to share them.</p></div>
-      <div class="card"><div class="icon">🧩</div><h3>Modular Footprint</h3><p>Install only the engines you need and keep the base footprint small.</p></div>
+    <h2>Modular Packages</h2>
+    <p class="lead">Download only what you need. Most users only need core plus android-tools.</p>
+    <div class="packages">
+      <div class="pkg"><strong>core</strong><div class="size">21 MB</div><p>REA CLI, scripts, pre-built dist.</p></div>
+      <div class="pkg"><strong>android-tools</strong><div class="size">~400 MB</div><p>rizin, apktool, jadx, aapt2, JDK 21.</p></div>
+      <div class="pkg"><strong>ghidra</strong><div class="size">~384 MB</div><p>Ghidra 11.0 DEV + JDK 17.</p></div>
+      <div class="pkg"><strong>fission</strong><div class="size">~101 MB</div><p>Fission binary analysis engine.</p></div>
+      <div class="pkg"><strong>kuna</strong><div class="size">~35 MB</div><p>Kuna decompiler package.</p></div>
+      <div class="pkg"><strong>zword</strong><div class="size">~30 MB</div><p>Zword decompiler package.</p></div>
     </div>
   </div>
 </section>
@@ -341,24 +463,12 @@ nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inheri
 <div class="steps">
 <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Download the zip</strong><p>Get the core zip from the <a href="https://github.com/augenthere/Rea-Android/releases" target="_blank" rel="noopener">releases page</a>.</p></div></div>
 <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Unzip with Python</strong><p>The archive is large, so use Python. Then open README.md for troubleshooting and examples.</p><code>python3 -c "import zipfile; zipfile.ZipFile('rea-v7-core.zip').extractall('.')"</code></div></div>
-<div class="step"><div class="step-num">3</div><div class="step-body"><strong>Run setup</strong><p>Configure the toolchain and load the environment.</p><code>sh setup-v7.sh core &amp;&amp; source rea-env.sh</code></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-body"><strong>Run setup</strong><p>Configure the toolchain and load the environment.</p><code>sh setup-v7.sh core &amp;&amp; source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh</code></div></div>
 <div class="step"><div class="step-num">4</div><div class="step-body"><strong>Analyze your target</strong><p>One command runs identification, security scanning, native analysis and evidence generation.</p><code>bash scripts/rea7.sh analyze app.apk ./output</code></div></div>
 <div class="step"><div class="step-num">5</div><div class="step-body"><strong>Browse results</strong><p>Start the web dashboard to explore code, findings and evidence bundles.</p><code>node rea-android-ultimate/workbench/server.js</code></div></div>
 <div class="step"><div class="step-num">6</div><div class="step-body"><strong>Go deeper</strong><p>Run individual tools, such as Ghidra decompilation on a native library.</p><code>bash scripts/ghidra-decompile.sh libfoo.so ./output.txt</code></div></div>
 </div>
 </div>
-</section>
-
-<section id="faq" class="section">
-  <div class="container">
-    <h2>FAQ</h2>
-    <p class="lead">Common questions about REA Android V7.</p>
-    <div class="grid">
-      <div class="card"><h3>Is it fully offline?</h3><p>Yes. All tools, scripts, and bundled dependencies run locally after setup.</p></div>
-      <div class="card"><h3>Do I need a PC?</h3><p>No. The toolkit is designed to run on an Android device.</p></div>
-      <div class="card"><h3>Can I use only some engines?</h3><p>Yes. Modular packages let you install only what you need.</p></div>
-    </div>
-  </div>
 </section>
 
 <section id="troubleshooting" class="section">
@@ -396,10 +506,10 @@ nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inheri
     <h2>Requirements</h2>
     <p class="lead">What you need before getting started.</p>
     <div class="requirements">
-      <div class="req"><h3>📱 Android Device</h3><p>ARM64 architecture. Tested on Android 15/16. 8 GB+ RAM recommended.</p></div>
-      <div class="req"><h3>⚡ AndroidHarness</h3><p>Provides the Linux toolchain, Shizuku integration, and execution environment. By Sanu.</p></div>
-      <div class="req"><h3>💾 ~1 GB Free Space</h3><p>Core is 21 MB. Add packages only as needed. Delete zips after setup.</p></div>
-      <div class="req"><h3>🔐 Shizuku (Optional)</h3><p>For privileged device commands: package inspection, logcat, screenshots, app management.</p></div>
+      <div class="req"><h3><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 0116 0zM7 7l2 3.500M17 7l-2 3.500M9 14h.01M15 14h.01"/></svg>Android Device</h3><p>ARM64 architecture. Tested on Android 15/16. 8 GB+ RAM recommended.</p></div>
+      <div class="req"><h3><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v12H4zM8 8V4h8v4M8 12l2 2-2 2M13 16h3"/></svg>AndroidHarness</h3><p>Provides the Linux toolchain, Shizuku integration, and execution environment. By Sanu.</p></div>
+      <div class="req"><h3><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l3-8h10l3 8v6H4zM4 13h16M8 16h.01M12 16h.01"/></svg>~1 GB Free Space</h3><p>Core is 21 MB. Add packages only as needed. Delete zips after setup.</p></div>
+      <div class="req"><h3><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a4 4 0 108 0 4 4 0 10-8 0M11 12l8-8M16 7l3 3M13 10l2 2"/></svg>Shizuku (Optional)</h3><p>For privileged device commands: package inspection, logcat, screenshots, app management.</p></div>
     </div>
   </div>
 </section>
@@ -410,8 +520,8 @@ nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inheri
       <h2>Ready to Reverse Engineer?</h2>
       <p>Download REA Android V7 and start analyzing APKs and native binaries on your phone today. If it helps you, a star on the repo helps others find it.</p>
       <div class="hero-actions" style="justify-content:center">
-        <a class="btn btn-primary" href="https://github.com/augenthere/Rea-Android/releases" target="_blank" rel="noopener">⬇ Download</a>
-        <a class="btn btn-secondary" href="https://github.com/augenthere/Rea-Android" target="_blank" rel="noopener">★ Star on GitHub</a>
+        <a class="btn btn-primary" href="https://github.com/augenthere/Rea-Android/releases" target="_blank" rel="noopener"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</a>
+        <a class="btn btn-secondary" href="https://github.com/augenthere/Rea-Android" target="_blank" rel="noopener"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 17l-5.400 2.800 1.100-6.100-4.500-4.300 6.100-.8z"/></svg>Star on GitHub</a>
       </div>
     </div>
   </div>
@@ -438,6 +548,143 @@ document.querySelectorAll('.step code').forEach(c=>{const b=document.createEleme
 </script>
 <script>
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('paused',!e.isIntersecting)));document.querySelectorAll('.terminal,.cta-box,h1 .grad').forEach(e=>io.observe(e))}
+</script>
+<script>
+(()=>{
+const FALLBACK='7.0';
+const API='https://api.github.com/repos/augenthere/Rea-Android/releases/latest';
+const num=v=>{const [a,b=0]=v.split('.').map(Number);return a*1000+b};
+const parse=t=>{const m=/^v?(\d+)(?:\.(\d+))?/i.exec(t||'');return m?m[1]+'.'+(m[2]||0):null};
+const nodes=[],walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+while(walk.nextNode()){const n=walk.currentNode;if(!n.parentElement.closest('script,style,code,pre,.intro')&&/REA (Android )?V7/.test(n.nodeValue))nodes.push([n,n.nodeValue])}
+const title=document.title,target=document.querySelector('.v7t');
+const suffix=document.createElement('b');
+if(target)target.after(suffix);
+let current=FALLBACK;
+function show(v){
+  current=v;
+  const [major,minor]=v.split('.'),label='V'+major+(+minor?'.'+minor:'');
+  const swap=t=>t.replace(/(REA (?:Android )?)V7/g,'$1'+label);
+  nodes.forEach(([n,t])=>n.nodeValue=swap(t));document.title=swap(title);
+  suffix.textContent=+minor?'.'+minor:'';
+  if(target)target.children[1].textContent=major;
+  const q=c=>document.querySelector('.intro '+c),year=String(2020+ +major);
+  if(q('.year')){['.a','.b','.c'].forEach((c,i)=>q(c).textContent=year[i]);q('.seven').textContent=major;q('.prev').textContent=major-1;q('.was').textContent='REA Android V'+(major-1)+' · '+(year-1);q('p:not(.was)').textContent='REA Android '+label+' has arrived'}
+}
+const newer=v=>v&&num(v)>num(current);
+let saved=null;try{saved=localStorage.getItem('reaVersion')}catch(e){}
+show(FALLBACK);if(newer(saved))show(saved);
+fetch(API).then(r=>r.ok?r.json():null).then(d=>{const v=d&&parse(d.tag_name);if(newer(v)){show(v);try{localStorage.setItem('reaVersion',v)}catch(e){}}}).catch(()=>{});
+})();
+</script>
+<script>
+(()=>{
+const year=document.querySelector('.intro .year'),t=document.querySelector('.v7t');
+if(!year||!t)return;
+const a=t.children[0].getBoundingClientRect(),b=t.children[1].getBoundingClientRect(),size=parseFloat(getComputedStyle(t).fontSize);
+year.style.setProperty('--g',((b.left+b.width/2-a.left-a.width/2)/size)+'em');
+})();
+</script>
+<script>
+(()=>{
+const intro=document.querySelector('.intro');
+if(!intro||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const cv=document.createElement('canvas'),g=cv.getContext('2d');intro.prepend(cv);
+intro.insertAdjacentHTML('beforeend','<i class="skip">Tap to skip</i>');
+const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2);cv.width=w*d;cv.height=h*d;g.scale(d,d);
+const col=['#a9b8ff','#c79bf5','#ff8fd0','#ff6b85','#4ade80'],rnd=Math.random;
+const make=(burst)=>{const a=rnd()*6.283,r=burst?20+rnd()*60:40+rnd()*Math.max(w,h)*.6,v=burst?2+rnd()*7:.08+rnd()*.35;
+  return{x:w/2+Math.cos(a)*r,y:h/2+Math.sin(a)*r,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:.6+rnd()*1.8,c:col[rnd()*5|0],life:burst?1:2+rnd(),burst}};
+const ps=Array.from({length:70},()=>make(false));let t0=null,last=null,boom=false;
+function tick(now){
+  if(!intro.isConnected)return;
+  if(t0===null){t0=last=now}const k=Math.min((now-last)/16.7,3);last=now;
+  
+  g.clearRect(0,0,w,h);g.lineCap='round';
+  for(const p of ps){if(p.life<=0)continue;p.x+=p.vx*k;p.y+=p.vy*k;
+    if(p.burst){p.vx*=Math.pow(.95,k);p.vy*=Math.pow(.95,k);p.life-=.009*k}
+    g.globalAlpha=Math.min(1,p.life)*Math.min(1,(now-t0)/900)*.85;g.strokeStyle=p.c;g.lineWidth=p.s;
+    g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*(p.burst?4:1),p.y-p.vy*(p.burst?4:1));g.stroke()}
+  requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+})();
+</script>
+<script>
+(()=>{
+const intro=document.querySelector('.intro'),target=document.querySelector('.v7t');
+if(!intro||!target||!intro.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const root=document.documentElement,flyers=[];
+let done=false;
+intro.style.animation='none';intro.onclick=null;
+target.style.visibility='hidden';root.style.overflow='hidden';root.classList.add('intro-on');
+function finish(){if(done)return;done=true;clearTimeout(timer);target.style.visibility='';root.style.overflow='';root.classList.remove('intro-on');flyers.forEach(f=>f.remove());intro.remove()}
+function fly(){
+  const from=[intro.querySelector('.v'),intro.querySelector('.seven')],box=target.getBoundingClientRect();
+  intro.style.pointerEvents='none';
+  const fade=()=>intro.animate([{opacity:1},{opacity:0}],{duration:1500,delay:150,easing:'cubic-bezier(.4,0,.4,1)',fill:'forwards'});
+  if(box.top<0||box.bottom>innerHeight){fade().onfinish=finish;return}
+  const r=from.map(e=>e.getBoundingClientRect()),L=r[0].left,T=r[0].top,W=r[1].right-L,H=r[0].height,cs=getComputedStyle(from[0]);
+  const fl=document.createElement('div');fl.className='v7fly';fl.setAttribute('aria-hidden','true');
+  fl.style.cssText='left:'+L+'px;top:'+T+'px;width:'+W+'px;height:'+H+'px';
+  from.forEach((el,i)=>{const c=document.createElement('span');c.textContent=el.textContent;c.style.cssText='left:'+(r[i].left-L)+'px;top:0;width:'+r[i].width+'px;font-family:'+cs.fontFamily+';font-size:'+cs.fontSize+';line-height:'+cs.lineHeight;fl.appendChild(c)});
+  document.body.appendChild(fl);flyers.push(fl);from.forEach(e=>e.style.visibility='hidden');
+  fade();
+  const scale=parseFloat(getComputedStyle(target).fontSize)/parseFloat(cs.fontSize);
+  const t=[...target.children].map(e=>e.getBoundingClientRect()),mid=a=>a.left+a.width/2;
+  const g0=mid(r[1])-mid(r[0]),g1=mid(t[1])-mid(t[0]);
+  const dx=(mid(t[0])+mid(t[1]))/2-(mid(r[0])+mid(r[1]))/2,dy=t[0].top+t[0].height/2-T-H/2;
+  const whole=[],left=[],right=[];
+  for(let i=0;i<=90;i++){const n=i/90,e=n*n*n*(n*(n*6-15)+10),k=1+(scale-1)*e,o=((g0+(g1-g0)*e)/k-g0)/2;
+    whole.push({transform:'translate3d('+dx*e+'px,'+dy*Math.pow(e,1.35)+'px,0) scale('+k+')'});
+    left.push({transform:'translateX('+(-o)+'px)'});right.push({transform:'translateX('+o+'px)'})}
+  const opts={duration:2300,fill:'forwards'};
+  fl.children[0].animate(left,opts);fl.children[1].animate(right,opts);
+  fl.animate(whole,opts).onfinish=()=>{
+    target.style.visibility='';
+    target.animate([{opacity:0},{opacity:1}],{duration:450});
+    fl.animate([{opacity:1},{opacity:0}],{duration:450,fill:'forwards'}).onfinish=finish;
+  };
+}
+const timer=setTimeout(fly,6800);
+intro.addEventListener('click',finish);
+})();
+</script>
+<script>
+(()=>{
+const u=navigator.userAgentData;
+if(!u||!u.brands.some(b=>b.brand==='Chromium'))return;
+const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),cache={};
+svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.position='absolute';document.body.appendChild(svg);
+function lens(w,h,r){
+  const key=[w,h,r].join('-');if(cache[key])return cache[key];
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d'),img=g.createImageData(w,h),band=Math.min(22,h/2.5);
+  r=Math.min(r,w/2,h/2);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const px=x+.5-w/2,py=y+.5-h/2,qx=Math.abs(px)-w/2+r,qy=Math.abs(py)-h/2+r;
+    const ox=Math.max(qx,0),oy=Math.max(qy,0),len=Math.hypot(ox,oy);
+    const inside=r-len-Math.min(Math.max(qx,qy),0);
+    let nx=0,ny=0;
+    if(len>0){nx=ox/len;ny=oy/len}else if(qx>qy)nx=1;else ny=1;
+    const k=Math.pow(Math.max(0,1-inside/band),2),i=(y*w+x)*4;
+    img.data[i]=128-127*k*nx*Math.sign(px);img.data[i+1]=128-127*k*ny*Math.sign(py);img.data[i+2]=128;img.data[i+3]=255;
+  }
+  g.putImageData(img,0,0);
+  const id='lens'+key,f=document.createElementNS(NS,'filter');
+  const set=(el,o)=>{for(const n in o)el.setAttribute(n,o[n]);return el};
+  set(f,{id,x:0,y:0,width:w,height:h,filterUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'});
+  f.appendChild(set(document.createElementNS(NS,'feImage'),{href:c.toDataURL(),x:0,y:0,width:w,height:h,result:'m'}));
+  f.appendChild(set(document.createElementNS(NS,'feDisplacementMap'),{in:'SourceGraphic',in2:'m',scale:28,xChannelSelector:'R',yChannelSelector:'G'}));
+  svg.appendChild(f);
+  return cache[key]='url(#'+id+') blur(3px) saturate(1.7)';
+}
+function apply(el){
+  const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h||w*h>400000)return;
+  el.style.setProperty(el.tagName==='NAV'?'--navbf':'--bf',lens(w,h,Math.round(parseFloat(getComputedStyle(el).borderTopLeftRadius))||0));
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){apply(e.target);io.unobserve(e.target)}}),{rootMargin:'200px'});
+document.querySelectorAll('nav,.nav-links,.nav-cta,.hero .btn').forEach(e=>io.observe(e));
+})();
 </script>
 </body>
 </html>
