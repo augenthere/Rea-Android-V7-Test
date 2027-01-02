@@ -67,6 +67,13 @@ for shmem_src in "$WS/rea-android-ultimate/.harness/lib/libandroid-shmem.so" "$W
         break
     fi
 done
+# Copy libandroid-spawn.so if available (required by OpenJDK on Android)
+for spawn_src in "$WS/rea-android-ultimate/.harness/lib/libandroid-spawn.so" "$WS/.harness/lib/libandroid-spawn.so" "$WS/tools/lib/libandroid-spawn.so"; do
+    if [ -f "$spawn_src" ] && [ ! -f "$SCRATCH/.harness/lib/libandroid-spawn.so" ]; then
+        cp -a "$spawn_src" "$SCRATCH/.harness/lib/libandroid-spawn.so" 2>/dev/null || true
+        break
+    fi
+done
 chmod +x "$SCRATCH/.harness/bin"/* 2>/dev/null || true
 chmod +x "$SCRATCH/.harness/lib/jvm/java-21-openjdk/bin"/* 2>/dev/null || true
 find "$SCRATCH/.harness/lib/jvm/java-21-openjdk/bin" -type f -exec chmod +x {} \; 2>/dev/null || true
@@ -265,7 +272,8 @@ if [ -d "$SCRATCH/ghidra/ghidra_11.0_DEV" ]; then
     if "$SCRATCH/ghidra/ghidra_11.0_DEV/support/analyzeHeadless" 2>&1 | grep -q "Headless Analyzer Usage"; then
         echo "  PASS  Ghidra analyzeHeadless"
     else
-        echo "  FAIL  Ghidra analyzeHeadless (see above for details)"
+        echo "  FAIL  Ghidra analyzeHeadless"
+        "$SCRATCH/ghidra/ghidra_11.0_DEV/support/analyzeHeadless" 2>&1 | head -20
     fi
 fi
 

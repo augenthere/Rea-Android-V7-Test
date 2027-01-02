@@ -13,6 +13,7 @@ PACKAGE_FILES = {
         "tools/jdk/java-21-openjdk",
         "tools/libc++",
         "rea-android-ultimate/.harness/lib/libandroid-shmem.so",
+        "rea-android-ultimate/.harness/lib/libandroid-spawn.so",
         "rea-android-ultimate/rea-repo/src",
         "rea-android-ultimate/rea-repo/scripts",
         "rea-android-ultimate/rea-repo/.agents",
@@ -39,6 +40,7 @@ PACKAGE_FILES = {
         "tools/jdk/java-17-openjdk",
         "tools/libc++",
         "rea-android-ultimate/.harness/lib/libandroid-shmem.so",
+        "rea-android-ultimate/.harness/lib/libandroid-spawn.so",
         "scripts/ghidra-decompile.sh",
     ],
     "rea-v7-fission": [

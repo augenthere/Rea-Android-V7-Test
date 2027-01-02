@@ -228,7 +228,7 @@ const inspectShizuku = (): DoctorCheck => {
       classification: "runtime_failure",
       detail: `rish found at ${rish} but Shizuku service is not reachable (uid=${status.uid ?? "unknown"}).`,
       remediation:
-        "Start the Shizuku service (app or adb) and grant permission to this app, then rerun rea doctor.",
+        "Install the Shizuku app (from Play Store or GitHub), start the service in the app, grant root/ADB permission if prompted, then rerun rea doctor. Without Shizuku, privileged operations (package management, logcat, screen capture) are unavailable.",
     };
   }
   return {
