@@ -526,47 +526,49 @@ Use `sh setup-v7.sh android-tools ghidra` for full native analysis, or `sh setup
 
 Setup performs the following steps automatically:
 
-1. **Copies toolchain to scratch** — Shared storage on Android is mounted `noexec`, so binaries cannot execute directly from `/storage/emulated/0/`. Setup copies all toolchain files (JDK, rizin, aapt2, apktool, jadx) to `/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/` where execution is permitted.
+1. **Creates scratch directories** — Writable dirs under `/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/`.
 
-2. **Fixes execute permissions** — `chmod +x` on all binaries in scratch. Java binaries, rizin, aapt2, and all scripts are made executable.
+2. **Copies toolchain to scratch** — Shared storage on Android is mounted `noexec`, so binaries cannot execute directly from `/storage/emulated/0/`. Setup copies `.harness` (JDK, rizin, aapt2, apktool, jadx, libandroid-shmem.so, libc++_shared.so) to scratch where execution is permitted. Merges on re-runs.
 
-3. **Installs Ghidra** — Extracts `ghidra-arm64.tar.gz` to the scratch directory.
+3. **Copies JDK 21** — From `tools/jdk/java-21-openjdk` to scratch (required by REA core and jadx).
 
-4. **Configures Java** — Sets `JAVA_HOME` to JDK 17 for Ghidra, JDK 21 for REA tools.
+4. **Copies JDK 17** — From `tools/jdk/java-17-openjdk` to scratch (required by Ghidra). Only when ghidra package is requested.
 
-5. **Configures Ghidra** — Sets `java_home.save` to JDK 17 path, fixes shebangs in `launch.sh`, removes `GccExceptionAnalyzer` from `Base.jar` (crashes on font loading), creates stub libraries for headless operation.
+5. **Copies rish** — Shizuku shell loader from `rea-android-ultimate/rish` to scratch.
 
-6. **Registers clients** — Creates Codex/MCP client configuration.
+6. **Copies Android tools** — apktool.jar, jadx, rizin, aapt2 from `.harness` to scratch. Only when android-tools package is requested.
 
-7. **Patches Ghidra decompiler** — Copies patched `DecompileProcess.class` and `libdecompile_jni.so` to Ghidra's directory, enabling native decompilation via JNI posix_spawn bypass.
+7. **Extracts optional tarballs** — Ghidra tarball, fission/kuna/zword tarballs extracted to scratch on demand.
 
-8. **Runs doctor** — Verifies 10/10 environment checks pass.
+8. **Generates rea-env.sh** — Sets PATH, LD_LIBRARY_PATH, JAVA_HOME, GHIDRA_HOME, etc.
+
+9. **Installs REA skill** — Only if node_modules is present; otherwise prints guidance.
+
+10. **Prints next steps** — Tells you to run `npm install` and `doctor` manually.
 
 ### Expected Setup Output
 
 ```
 === REA Android V7 setup (offline) ===
-[1/7] Copying bundled toolchain to scratch (noexec-safe)...
-[2/7] Extracting Ghidra ARM64 (this takes ~2 minutes)...
-[3/7] Installing REA skill...
-[4/7] Refreshing client registration...
-[5/7] Running doctor...
+Packages to install: core
 
-=== Results ===
-  PASS  node
-  PASS  host
-  PASS  android-termux-exec-interceptor
-  PASS  android-writable-temp
-  PASS  android-java-runtime
-  PASS  android-apk-toolchain
-  PASS  android-rizin
-  PASS  android-shizuku
-  PASS  jadx
-  PASS  skill:identity
+[1/7] No bundled toolchain found; relying on extracted package files.
+  Copying JDK 21 to scratch...
+  Copying libc++_shared.so to scratch...
+  Copying libandroid-shmem.so to scratch...
+[3/7] ... rish copy ...
+[7/7] Installing REA skill...
+  (skipping skill setup - run 'npm ci --no-bin-links --ignore-scripts' first)
+  Then run: cd rea-repo && node scripts/rea.mjs setup --yes
 
-=== Done ===
-Source env before use:  source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh
-Run:  cd rea-repo && node scripts/rea.mjs doctor --format json
+=== Setup Complete ===
+Next steps:
+  1. cd rea-android-ultimate/rea-repo
+  2. npm install --no-bin-links --ignore-scripts
+  3. cd ../..
+  4. source /data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port/rea-env.sh
+  5. node rea-android-ultimate/rea-repo/scripts/rea.mjs doctor --format json
+
 Ghidra:  bash scripts/ghidra-decompile.sh <binary> [output.txt]
 ```
 
