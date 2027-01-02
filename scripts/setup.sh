@@ -155,12 +155,19 @@ if want_package android-tools || want_package all; then
     cp -a "$REA_HOME/.harness/jadx" "$SCRATCH/.harness/jadx" 2>/dev/null || true
     cp -a "$REA_HOME/.harness/bin/rizin" "$SCRATCH/.harness/bin/rizin" 2>/dev/null || true
     cp -a "$REA_HOME/.harness/bin/aapt2" "$SCRATCH/.harness/bin/aapt2" 2>/dev/null || true
+    # Copy rizin native libs
+    cp -a "$REA_HOME/.harness/lib"/librz_*.so "$SCRATCH/.harness/lib/" 2>/dev/null || true
+    # Copy aapt2 native libs
+    cp -a "$REA_HOME/.harness/lib"/libfmt.so "$SCRATCH/.harness/lib/" 2>/dev/null || true
+    cp -a "$REA_HOME/.harness/lib"/libprotobuf.so "$SCRATCH/.harness/lib/" 2>/dev/null || true
+    cp -a "$REA_HOME/.harness/lib"/libabsl_*.so "$SCRATCH/.harness/lib/" 2>/dev/null || true
     chmod +x "$SCRATCH/.harness/bin/aapt2" 2>/dev/null || true
     chmod +x "$SCRATCH/.harness/bin/rizin" 2>/dev/null || true
 
     # The jadx wrapper uses the bundled jadx jar
     cat > "$SCRATCH/.harness/bin/jadx" <<'JADXEOF'
 #!/bin/sh
+SCRATCH="${SCRATCH:-/data/local/tmp/androidharness/com.androidharness.app/linux/tmp/rea_port}"
 JAVA_HOME="${JAVA_HOME:-$SCRATCH/.harness/lib/jvm/java-17-openjdk}"
 exec "$JAVA_HOME/bin/java" -jar "$SCRATCH/.harness/jadx/lib/jadx-headless-mcp-0.7.1-all.jar" "$@"
 JADXEOF
@@ -244,6 +251,7 @@ export GHIDRA_USER_HOME="$SCRATCH/ghidra/home"
 export FONTCONFIG_FILE="$SCRATCH/ghidra/fontconfig/fonts.conf"
 export HOME="$SCRATCH/home"
 export TMPDIR="$SCRATCH/tmp"
+export SCRATCH="$SCRATCH"
 ENVEOF
 chmod +x "$SCRATCH/rea-env.sh"
 

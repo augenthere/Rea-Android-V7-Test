@@ -14,6 +14,10 @@ PACKAGE_FILES = {
         "tools/libc++",
         "rea-android-ultimate/.harness/lib/libandroid-shmem.so",
         "rea-android-ultimate/.harness/lib/libandroid-spawn.so",
+        "rea-android-ultimate/.harness/lib/librz_*.so",
+        "rea-android-ultimate/.harness/lib/libfmt.so",
+        "rea-android-ultimate/.harness/lib/libprotobuf.so",
+        "rea-android-ultimate/.harness/lib/libabsl_*.so",
         "rea-android-ultimate/rea-repo/src",
         "rea-android-ultimate/rea-repo/scripts",
         "rea-android-ultimate/rea-repo/.agents",
@@ -21,6 +25,7 @@ PACKAGE_FILES = {
         "rea-android-ultimate/rea-repo/extras",
         "rea-android-ultimate/rea-repo/package.json",
         "rea-android-ultimate/rea-repo/package-lock.json",
+        "rea-android-ultimate/rea-repo/tsconfig.build.json",
         "rea-android-ultimate/rea-repo/dist",
         "rea-android-ultimate/rish",
         "rea-android-ultimate/rish_shizuku.dex",
@@ -31,6 +36,10 @@ PACKAGE_FILES = {
         "rea-android-ultimate/.harness/apktool.jar",
         "rea-android-ultimate/.harness/jadx",
         "rea-android-ultimate/.harness/bin/rizin",
+        "rea-android-ultimate/.harness/lib/librz_*.so",
+        "rea-android-ultimate/.harness/lib/libfmt.so",
+        "rea-android-ultimate/.harness/lib/libprotobuf.so",
+        "rea-android-ultimate/.harness/lib/libabsl_*.so",
         "scripts/native-analysis.sh",
         "scripts/ghidra-decompile.sh",
     ],
@@ -57,9 +66,25 @@ PACKAGE_FILES = {
     ],
 }
 
+import glob as _glob
 def add_path_to_zip(z, base_path, rel_path):
     full_path = os.path.join(base_path, rel_path)
-    if os.path.isfile(full_path):
+    if '*' in rel_path:
+        matches = _glob.glob(full_path)
+        if not matches:
+            print(f"  WARNING: {rel_path} not found")
+            return
+        for m in matches:
+            arc = os.path.relpath(m, base_path)
+            if os.path.isfile(m):
+                z.write(m, arc)
+            elif os.path.isdir(m):
+                for root, dirs, files in os.walk(m):
+                    for f in files:
+                        full = os.path.join(root, f)
+                        a = os.path.relpath(full, base_path)
+                        z.write(full, a)
+    elif os.path.isfile(full_path):
         z.write(full_path, rel_path)
     elif os.path.isdir(full_path):
         for root, dirs, files in os.walk(full_path):
